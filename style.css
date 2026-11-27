@@ -1532,3 +1532,39 @@ html[data-theme="light"] {
   #bp-print-root img { max-width: 100%; break-inside: avoid; }
   #bp-print-root code, #bp-print-root pre { font-family: "Courier Prime", "Courier New", monospace; }
 }
+
+/* Google Drive (mismo aspecto que el panel de GitHub) */
+#drive-popup {
+  display: none;
+  position: fixed;
+  z-index: 200;
+  width: 250px;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  padding: 10px;
+}
+
+#drive-status-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-fg);
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+
+#drive-popup button.wide {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+#drive-forget-btn {
+  display: none;
+}
+
+#drive-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}

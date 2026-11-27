@@ -1,4 +1,4 @@
-const CACHE_NAME = "bubipad-shell-v27";
+const CACHE_NAME = "bubipad-shell-v28";
 
 // Recursos grandes y estables: se sirven desde caché (rápido) y se
 // actualizan en segundo plano. Todo lo demás (el código de la app) se
@@ -72,6 +72,8 @@ self.addEventListener("fetch", (event) => {
 
   // Nunca cachear llamadas a la API de GitHub: siempre red.
   if (req.url.includes("api.github.com")) return;
+  // Ni la API de Drive (puente Apps Script): siempre red.
+  if (req.url.includes("script.google.com") || req.url.includes("script.googleusercontent.com")) return;
 
   // Recursos estáticos pesados: caché primero, refresco en segundo plano.
   if (isStaticAsset(req.url)) {

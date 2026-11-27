@@ -106,6 +106,27 @@ En el panel de GitHub (icono del gato, `Alt+R`) basta con pegar el token y pulsa
 - Los enlaces `[[nota]]` y los enlaces relativos se resuelven dentro del repositorio del archivo abierto. No se puede crear archivos ni eliminar en la raíz `GH:`, ni eliminar un repositorio entero.
 - El token se guarda en el navegador. En un token «fine-grained», concede acceso solo a los repositorios que quieras ver.
 
+## Google Drive: una carpeta con tu propio script (URL + clave)
+
+Funciona igual que GitHub: pegas unas credenciales, se guardan en el navegador y la carpeta se abre en el explorador. En vez de un token, se usan la **URL** y la **clave** de un pequeño script de Google Apps Script que corre con tu cuenta (`drive-bridge/Code.gs`). No hace falta Google Cloud ni verificación de la app, y no caduca.
+
+**Preparación (una vez, ~3 minutos)**
+
+1. En https://script.new pega `drive-bridge/Code.gs` y cambia `CLAVE` por una cadena larga y aleatoria. Opcional: pon en `CARPETA_RAIZ` el ID de la carpeta a la que quieres limitar BubiPad (vacío = todo «Mi unidad»).
+2. Ejecuta la función `autorizar` y concede el permiso de Drive (es tu script: «Configuración avanzada» → «Ir a…»).
+3. Implementar → Nueva implementación → **Aplicación web** → Ejecutar como: **Yo** · Acceso: **Cualquier usuario**. Copia la URL (`…/exec`).
+4. En BubiPad: botón **Drive** (barra), menú GIT › «Abrir carpeta de Google Drive…» o el enlace **DRIVE** de la pantalla de inicio → pega URL y clave → «Conectar y abrir».
+
+**Uso**
+
+- Una vez guardadas las credenciales, el enlace DRIVE de la pantalla de inicio conecta directamente. Solo hay un explorador a la vez: abrir Drive sustituye al de GitHub y viceversa (cada uno recuerda sus credenciales).
+- El explorador muestra el árbol bajo la carpeta raíz del script (archivos de texto/Markdown e imágenes). Se guarda automáticamente como con GitHub (cada 60 s, al perder el foco y con `Ctrl+S`).
+- **Conflictos:** cada archivo guarda su fecha de modificación en Drive (hace el papel del `sha` de GitHub). Si alguien lo cambió desde otro sitio, el autoguardado se pausa y el aviso ⇅ de la pestaña permite sobrescribir con tu versión.
+- Eliminar manda el archivo a la **papelera de Drive** (recuperable). Los enlaces relativos, `[[wikilinks]]` e imágenes se resuelven dentro de la carpeta de Drive.
+- Los archivos nativos de Google (Docs, Hojas…) no se listan; sí los `.md` y `.txt` subidos a Drive.
+- Si cambias `Code.gs`, hay que volver a implementar con una **nueva versión** (la URL no cambia).
+- **Seguridad:** quien tenga URL + clave puede leer y escribir en la carpeta raíz. Trátalas como una contraseña y limita `CARPETA_RAIZ`. Se guardan en el navegador, como el token de GitHub.
+
 # Diccionarios incluidos en la app
 
 BubiPad busca aquí, en `dic/index.json`, la lista de diccionarios Hunspell
