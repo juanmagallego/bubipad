@@ -867,12 +867,6 @@ html[data-theme="light"] .monaco-editor .hunspell-error {
   display: none;
 }
 
-#github-btn.active {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
-}
-
 #update-banner {
   position: fixed;
   right: 16px;

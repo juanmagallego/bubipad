@@ -26,6 +26,8 @@ En macOS no se capturan las combinaciones `Alt`+letra (con Opción el teclado es
 
 ### Cursor entre editores
 
+Al abrir un archivo, el cursor queda al **inicio** del documento.
+
 Al cambiar entre Mónaco, texto plano y vista previa (y entre pestañas), el cursor y la selección se mantienen en la misma línea y columna, también en archivos con final de línea de Windows (CRLF). Al pasar a la vista previa se muestra el bloque donde estaba el cursor; al volver desde ella, el cursor va al texto seleccionado o, si has desplazado la vista, al primer bloque visible.
 
 ### Pestañas e historial
@@ -115,11 +117,14 @@ Funciona igual que GitHub: pegas unas credenciales, se guardan en el navegador y
 1. En https://script.new pega `drive-bridge/Code.gs` y cambia `CLAVE` por una cadena larga y aleatoria. Opcional: pon en `CARPETA_RAIZ` el ID de la carpeta a la que quieres limitar BubiPad (vacío = todo «Mi unidad»).
 2. Ejecuta la función `autorizar` y concede el permiso de Drive (es tu script: «Configuración avanzada» → «Ir a…»).
 3. Implementar → Nueva implementación → **Aplicación web** → Ejecutar como: **Yo** · Acceso: **Cualquier usuario**. Copia la URL (`…/exec`).
-4. En BubiPad: botón **Drive** (barra), menú GIT › «Abrir carpeta de Google Drive…» o el enlace **DRIVE** de la pantalla de inicio → pega URL y clave → «Conectar y abrir».
+4. En BubiPad: botón **Drive** (barra), menú GIT › «Abrir carpeta de Google Drive…» o el enlace **DRIVE** de la pantalla de inicio → pega URL y clave → «Conectar y abrir». El panel de GitHub ya no tiene botón en la barra: se abre desde el menú GIT › «Abrir repositorio de GitHub…» (o `Alt+R`).
 
 **Uso**
 
-- Una vez guardadas las credenciales, el enlace DRIVE de la pantalla de inicio conecta directamente. Solo hay un explorador a la vez: abrir Drive sustituye al de GitHub y viceversa (cada uno recuerda sus credenciales).
+- **Almacenamiento principal:** al arrancar, si hay credenciales de Drive guardadas, la app abre la carpeta de Drive (aunque la última sesión fuera de GitHub). Si no hay pestañas abiertas de la sesión anterior, abre además el archivo «home» en vista previa, con la misma búsqueda que el botón HOME (`Home.md`, luego nombres que empiezan por «home», luego los que lo contienen; gana el que esté en la carpeta más superficial). Si cierras la carpeta con ✕ / «Cerrar carpeta», Drive no se vuelve a abrir solo hasta que lo conectes de nuevo.
+- **Pantalla de inicio:** ARCHIVO · HOME · DRIVE · SALIR. El enlace DRIVE conecta con lo guardado (y abre el «home» si no hay pestañas).
+- **Punto de color del botón Drive:** verde = conectado a Drive (el autoguardado está activo: cada minuto, al perder el foco y al cerrar la pestaña); ámbar = aviso (archivo modificado desde otro sitio, no se pudo guardar, o credenciales guardadas sin conectar); azul = carpeta local abierta; rojo = sin carpeta. El texto al pasar el ratón por encima lo explica.
+- Una vez guardadas las credenciales, el enlace DRIVE de la pantalla de inicio conecta directamente. Solo hay un explorador a la vez: abrir Drive sustituye al de GitHub y viceversa (cada uno recuerda sus credenciales). Al arrancar tiene prioridad Drive.
 - El explorador muestra el árbol bajo la carpeta raíz del script (archivos de texto/Markdown e imágenes). Se guarda automáticamente como con GitHub (cada 60 s, al perder el foco y con `Ctrl+S`).
 - **Conflictos:** cada archivo guarda su fecha de modificación en Drive (hace el papel del `sha` de GitHub). Si alguien lo cambió desde otro sitio, el autoguardado se pausa y el aviso ⇅ de la pestaña permite sobrescribir con tu versión.
 - Eliminar manda el archivo a la **papelera de Drive** (recuperable). Los enlaces relativos, `[[wikilinks]]` e imágenes se resuelven dentro de la carpeta de Drive.
