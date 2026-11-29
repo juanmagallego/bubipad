@@ -36,15 +36,27 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  overflow-x: hidden;
+  /* El documento nunca debe desplazarse: la app se ajusta sola al viewport.
+     (En iPadOS, al escribir con teclado físico, Safari desplazaba el documento
+     para "ver" el cursor y la app quedaba subida con un hueco negro debajo.) */
+  overflow: hidden;
+  overscroll-behavior: none;
   background: var(--bg);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+/* La app va anclada al viewport (position: fixed), no al flujo del documento,
+   así que no puede quedar desplazada. viewport-fix.js solo toca --app-h y
+   --app-top cuando hay un teclado en pantalla de verdad. */
 #app {
+  position: fixed;
+  top: var(--app-top, 0px);
+  left: 0;
+  right: 0;
+  height: var(--app-h, 100%);
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  overflow: hidden;
 }
 
 #toolbar {
@@ -249,8 +261,10 @@ the editor instead of pushing it, so Monaco never has to relayout. */
 #main-panel {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .explorer-empty {

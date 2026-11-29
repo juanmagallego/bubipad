@@ -1,4 +1,4 @@
-const CACHE_NAME = "bubipad-shell-v29";
+const CACHE_NAME = "bubipad-shell-v30";
 
 // Recursos grandes y estables: se sirven desde caché (rápido) y se
 // actualizan en segundo plano. Todo lo demás (el código de la app) se
@@ -17,6 +17,7 @@ const APP_SHELL = [
   "./style.css",
   "./fonts.css",
   "./font-init.js",
+  "./viewport-fix.js",
   "./storage-shim.js",
   "./sw-register.js",
   "./manifest.webmanifest",

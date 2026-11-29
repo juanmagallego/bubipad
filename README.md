@@ -209,3 +209,14 @@ BubiPad sustituye ciertos textos mientras escribes. Las sustituciones están en 
 - No se aplica dentro de bloques de código (` ``` `) ni de código en línea (`` ` ``).
 - Cada sustitución es un paso de deshacer independiente: `Ctrl+Z` devuelve el texto tal como lo escribiste.
 - Funciona en Mónaco y en texto plano. Si `autocorrect.json` no se puede leer o está mal formado, se usan las tres sustituciones de arriba.
+
+## iPad: altura y desplazamiento con teclado físico
+
+Al escribir en el iPad con teclado físico, iOS desplazaba el documento para
+mostrar el cursor y la app quedaba subida, con un hueco negro debajo. Ahora:
+
+- `#app` está anclada al viewport (`position: fixed`) y `html`/`body` no hacen scroll.
+- `viewport-fix.js` devuelve a 0 cualquier desplazamiento que iOS intente y solo
+  reduce la altura si hay un teclado en pantalla real (la barra de atajos del
+  teclado físico se ignora).
+- `sw.js` sube la caché a `v30` e incluye `viewport-fix.js`.
