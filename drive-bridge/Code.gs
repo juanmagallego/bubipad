@@ -19,6 +19,10 @@
  *     Copia la URL que termina en /exec.
  *  6. En BubiPad: botón Drive → pega la URL y la clave → Conectar.
  *
+ * OPCIONAL, para que cargar el árbol sea mucho más rápido: en el editor, «Servicios» (+) →
+ * «Drive API» → versión v3 → Añadir; luego vuelve a ejecutar «autorizar» (pide un permiso
+ * nuevo) y reimplementa. Sin esto todo funciona igual, solo que el árbol tarda más.
+ *
  * Si cambias este código, hay que volver a implementar: Implementar →
  * Administrar implementaciones → ✏️ → Versión: «Nueva versión». La URL no cambia.
  *
@@ -53,7 +57,7 @@ function doPost(e) {
       case 'ping':     return out(ping());
       case 'tree':     return out(tree());
       case 'stat':     return out(stat(req.id));
-      case 'read':     return out(read(req.id));
+      case 'read':     return out(read(req.id, req.ifRev));
       case 'readb64':  return out(readB64(req.id));
       case 'write':    return out(write(req.id, req.content, req.rev));
       case 'create':   return out(create(req.parentId, req.name, req.content));
@@ -98,11 +102,26 @@ function dentro(item, rootId) {
   return false;
 }
 
+/** Como `dentro`, pero recuerda 6 h los resultados positivos: recorrer los padres es lo más lento de leer/guardar. */
+function dentroCache(item, rootId) {
+  const cache = CacheService.getScriptCache();
+  const k = 'in:' + rootId + ':' + item.getId();
+  if (cache.get(k) === '1') return true;
+  const ok = dentro(item, rootId);
+  if (ok) cache.put(k, '1', 21600);
+  return ok;
+}
+
+/** Id de la raíz sin consultar Drive cuando está fijada en CARPETA_RAIZ. */
+function raizId() {
+  return CARPETA_RAIZ || DriveApp.getRootFolder().getId();
+}
+
 function archivo(id) {
   if (!id) throw new Error('Falta el id.');
   let f;
   try { f = DriveApp.getFileById(id); } catch (e) { throw new Error('notfound'); }
-  if (!dentro(f, raiz().getId())) throw new Error('fuera');
+  if (!dentroCache(f, raizId())) throw new Error('fuera');
   return f;
 }
 
@@ -110,15 +129,19 @@ function carpeta(id) {
   if (!id) throw new Error('Falta la carpeta.');
   let d;
   try { d = DriveApp.getFolderById(id); } catch (e) { throw new Error('notfound'); }
-  if (!dentro(d, raiz().getId())) throw new Error('fuera');
+  if (!dentroCache(d, raizId())) throw new Error('fuera');
   return d;
 }
 
-function esUtil(f, nombre) {
-  const m = f.getMimeType() || '';
+function utilMime(m, nombre) {
+  m = m || '';
   if (m.indexOf('application/vnd.google-apps') === 0) return false;   // Docs/Sheets nativos
   return m.indexOf('text/') === 0 || m.indexOf('image/') === 0 ||
          /\.(md|markdown|txt)$/i.test(nombre);
+}
+
+function esUtil(f, nombre) {
+  return utilMime(f.getMimeType(), nombre);
 }
 
 /* ---------- operaciones ---------- */
@@ -131,6 +154,11 @@ function ping() {
 /** Árbol completo bajo la raíz, en anchura (los padres salen antes que los hijos). */
 function tree() {
   const r = raiz();
+  // Vía rápida: servicio avanzado «Drive API» (v3) activado en el proyecto. Si no está o falla, recorrido clásico.
+  try {
+    const rap = arbolRapido(r);
+    if (rap) return { root: { id: r.getId(), name: r.getName() }, items: rap.items, truncated: rap.truncated, via: 'api' };
+  } catch (err) { /* sin servicio avanzado, sin permiso nuevo o error: se usa el recorrido clásico */ }
   const t0 = Date.now();
   const items = [];
   const cola = [r];
@@ -158,15 +186,58 @@ function tree() {
   return { root: { id: r.getId(), name: r.getName() }, items: items, truncated: truncated };
 }
 
+/** Lista por niveles con consultas agrupadas (30 carpetas por consulta) en vez de 2 llamadas por carpeta. */
+function arbolRapido(r) {
+  if (typeof Drive === 'undefined' || !Drive.Files || !Drive.Files.list) return null;
+  const t0 = Date.now();
+  const items = [];
+  let nivel = [r.getId()];
+  let truncated = false;
+  while (nivel.length) {
+    if (Date.now() - t0 > MAX_ARBOL_MS) { truncated = true; break; }
+    const sig = [];
+    for (let i = 0; i < nivel.length; i += 30) {
+      const lote = nivel.slice(i, i + 30);
+      const enLote = {};
+      lote.forEach(function (id) { enLote[id] = true; });
+      const q = 'trashed = false and (' + lote.map(function (id) { return "'" + id + "' in parents"; }).join(' or ') + ')';
+      let token = null;
+      do {
+        const args = { q: q, pageSize: 1000, fields: 'nextPageToken, files(id, name, mimeType, parents, modifiedTime)' };
+        if (token) args.pageToken = token;
+        const res = Drive.Files.list(args);
+        (res.files || []).forEach(function (f) {
+          const n = f.name || '';
+          if (n.charAt(0) === '.') return;
+          const p = (f.parents || []).filter(function (x) { return enLote[x]; })[0];
+          if (!p) return;
+          if (f.mimeType === 'application/vnd.google-apps.folder') {
+            items.push({ i: f.id, n: n, p: p, d: 1 });
+            sig.push(f.id);
+          } else if (utilMime(f.mimeType, n)) {
+            items.push({ i: f.id, n: n, p: p, m: new Date(f.modifiedTime).getTime() });
+          }
+        });
+        token = res.nextPageToken || null;
+      } while (token);
+    }
+    nivel = sig;
+  }
+  return { items: items, truncated: truncated };
+}
+
 function stat(id) {
   return { rev: archivo(id).getLastUpdated().getTime() };
 }
 
-function read(id) {
+/** Si se pasa `ifRev` y no ha cambiado, no devuelve el texto (BubiPad ya lo tiene). */
+function read(id, ifRev) {
   const f = archivo(id);
+  const rev = f.getLastUpdated().getTime();
+  if (ifRev && rev === ifRev) return { unchanged: true, rev: rev };
   return {
     content: f.getBlob().getDataAsString('UTF-8'),
-    rev: f.getLastUpdated().getTime(),
+    rev: rev,
     name: f.getName()
   };
 }

@@ -414,9 +414,9 @@ html:not([data-theme="light"]) #welcome-logo {
 }
 
 #mode-cycle-btn.active {
-  background: #fbbf24;
-  border-color: #fbbf24;
-  color: #1c1917;
+  background: var(--accent);
+  border-color: var(--accent-hover);
+  color: #ffffff;
 }
 
 #mode-cycle-btn:disabled {
@@ -611,7 +611,8 @@ html:not([data-theme="light"]) #welcome-logo {
   align-items: center;
   justify-content: space-between;
   padding: 3px 10px;
-  background: var(--accent);
+  background: #000000;
+  border-top: 1px solid #2a2a2a;
   color: white;
   font-size: 11px;
 }
@@ -1050,9 +1051,9 @@ button.mode-chip:hover {
 }
 
 button.mode-chip.preview {
-  background: #fbbf24;
-  border-color: #fbbf24;
-  color: #1c1917;
+  background: var(--accent);
+  border-color: var(--accent-hover);
+  color: #ffffff;
 }
 
 #bp-list-popup {

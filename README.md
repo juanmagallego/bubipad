@@ -122,6 +122,10 @@ Funciona igual que GitHub: pegas unas credenciales, se guardan en el navegador y
 **Uso**
 
 - **Almacenamiento principal:** al arrancar, si hay credenciales de Drive guardadas, la app abre la carpeta de Drive (aunque la última sesión fuera de GitHub). Si no hay pestañas abiertas de la sesión anterior, abre además el archivo «home» en vista previa, con la misma búsqueda que el botón HOME (`Home.md`, luego nombres que empiezan por «home», luego los que lo contienen; gana el que esté en la carpeta más superficial). Si cierras la carpeta con ✕ / «Cerrar carpeta», Drive no se vuelve a abrir solo hasta que lo conectes de nuevo.
+- **GitHub no se carga al arrancar:** ni solo ni como alternativa si Drive falla; se conecta a mano desde el menú GIT.
+- **Arranque rápido:** el árbol de Drive se guarda en el navegador; al abrir se pinta al instante, se abre «home» y el árbol real se refresca en segundo plano. Los cambios se suben ~4 s después de dejar de escribir.
+- **Más velocidad (opcional):** actualiza `drive-bridge/Code.gs` (reimplementar con «Nueva versión») y, para listar el árbol más rápido, activa el servicio «Drive API» v3 en Apps Script y vuelve a ejecutar `autorizar`.
+- **Tab tras una palabra** (2+ letras): lista de palabras del documento que empiezan igual (Tab/Intro elige la primera, 1–9 elige por número). Sin coincidencias, Tab sangra como siempre.
 - **Pantalla de inicio:** ARCHIVO · HOME · DRIVE · SALIR. El enlace DRIVE conecta con lo guardado (y abre el «home» si no hay pestañas).
 - **Punto de color del botón Drive:** verde = conectado a Drive (el autoguardado está activo: cada minuto, al perder el foco y al cerrar la pestaña); ámbar = aviso (archivo modificado desde otro sitio, no se pudo guardar, o credenciales guardadas sin conectar); azul = carpeta local abierta; rojo = sin carpeta. El texto al pasar el ratón por encima lo explica.
 - Una vez guardadas las credenciales, el enlace DRIVE de la pantalla de inicio conecta directamente. Solo hay un explorador a la vez: abrir Drive sustituye al de GitHub y viceversa (cada uno recuerda sus credenciales). Al arrancar tiene prioridad Drive.

@@ -1,7 +1,7 @@
 {
   "name": "BubiPad",
   "short_name": "BubiPad",
-  "description": "Bloc de notas avanzado basado en el editor Monaco, con pestañas múltiples, explorador de carpetas, vista previa Markdown, integración con GitHub y corrector ortográfico Hunspell.",
+  "description": "Bloc de notas avanzado basado en el editor Monaco, con pestañas múltiples, explorador de carpetas, vista previa Markdown, sincronización con Google Drive y GitHub y corrector ortográfico Hunspell.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
