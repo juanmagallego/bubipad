@@ -427,22 +427,28 @@ html:not([data-theme="light"]) #welcome-logo {
 #welcome-links {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
   gap: 8px;
-  margin: 18px 0 10px;
+  margin: 18px auto 10px;
 }
 
 #welcome-links .welcome-row {
   display: flex;
+  justify-content: center;
   gap: 8px;
+  width: 100%;
 }
 
 .welcome-link {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 8px;
   flex: 1 1 0;
   min-width: 130px;
+  box-sizing: border-box;
   min-height: 36px;
   padding: 0 12px;
   border: none;
