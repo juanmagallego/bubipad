@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' https: http: data: blob:; connect-src 'self' data: blob: https://api.github.com https://script.google.com https://script.googleusercontent.com;" />
   <title>BubiPad</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" href="icons/icon128.png" />
+  <link rel="icon" type="image/svg+xml" href="icons/bubipad-mascot.svg" />
   <link rel="apple-touch-icon" href="icons/icon192.png" />
   <meta name="theme-color" content="#000000" />
   <link rel="stylesheet" href="vendor/monaco-bundle.css" />
@@ -131,11 +131,7 @@
       <div id="main-panel">
         <div id="tab-bar"></div>
         <div id="empty-state">
-          <pre id="welcome-logo" aria-label="BubiPad">  ____        _     _ ____           _ 
- | __ ) _   _| |__ (_)  _ \ __ _  __| |
- |  _ \| | | | '_ \| | |_) / _` |/ _` |
- | |_) | |_| | |_) | |  __/ (_| | (_| |
- |____/ \__,_|_.__/|_|_|   \__,_|\__,_|</pre>
+          <img id="welcome-logo" src="icons/bubipad-mascot.svg" alt="Bubipad" width="180" height="180" />
           <div id="welcome-links">
             <div class="welcome-row">
               <button type="button" id="welcome-search" class="welcome-link" title="Buscar archivo por nombre (Ctrl+O)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 4.2 a1 1 0 0 1 1 -1 h3.4 l1.6 1.8 h5.5 a1 1 0 0 1 1 1 v6 a1 1 0 0 1 -1 1 h-10.5 a1 1 0 0 1 -1 -1 Z"/></svg><span>ARCHIVO</span></button>
