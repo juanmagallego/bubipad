@@ -1831,8 +1831,27 @@ async function bpGdSaveTab(tab) {
   if (!bpGdUrl) throw new Error("Drive: sin conectar (abre el panel de Drive).");
   if (tab.gdRestored && !tab.gdVerified) throw new Error("Comprobando la versi\u00F3n de Drive antes de guardar\u2026");
   let h = tab.handle;
+  const content = tab.model.getValue();
+  // Contenidos enviados recientemente: si una subida llegó a Drive pero BubiPad no recibió la respuesta
+  // (corte, tiempo de espera), Drive tiene nuestro texto con una fecha nueva y el siguiente guardado
+  // chocaría contra nuestra propia escritura. As\u00ED lo reconocemos y no se pausa el autoguardado.
+  tab.gdSent = (tab.gdSent || []).concat([content]).slice(-6);
   try {
-    let r = await bpGdApi("write", { id: h.id, content: tab.model.getValue(), rev: tab.gdForce ? null : h.rev });
+    let r;
+    try {
+      r = await bpGdApi("write", { id: h.id, content, rev: tab.gdForce ? null : h.rev });
+    } catch (e0) {
+      if (e0.code !== "conflict" || tab.gdForce) throw e0;
+      let d;
+      try { d = await bpGdApi("read", { id: h.id }); } catch (e1) { throw e0; }
+      if (d.content === content) {
+        r = { rev: d.rev };                                         // Drive ya tiene exactamente este texto
+      } else if (tab.gdSent.slice(0, -1).includes(d.content)) {
+        r = await bpGdApi("write", { id: h.id, content, rev: d.rev }); // era una subida nuestra anterior: se contin\u00FAa sobre ella
+      } else {
+        throw e0;                                                    // cambio ajeno de verdad: conflicto real
+      }
+    }
     tab.handle = Object.assign({}, h, { rev: r.rev });
     tab.ghConflict = false;
     tab.gdForce = false;
@@ -1898,17 +1917,23 @@ document.addEventListener("visibilitychange", () => {
 // Antes solo se subía cada 60 s o al salir de la app. Ahora, ~4 s después de dejar de escribir.
 // (GitHub no entra aquí: cada guardado suyo es un commit.)
 let bpGdIdleTimer = null;
+let bpGdFailCount = 0;                                 // fallos seguidos de subida: sube la espera entre reintentos
+
+// 4 s normalmente; tras fallos seguidos 8, 16, 32 y como m\u00E1ximo 60 s.
+function bpGdRetryDelay() {
+  return bpGdFailCount ? Math.min(4000 * Math.pow(2, bpGdFailCount), 60000) : 4000;
+}
 
 function bpGdScheduleIdleSave() {
   const t = sp();
   if (!t || !t.handle || !t.handle.__gd) return;
   clearTimeout(bpGdIdleTimer);
-  bpGdIdleTimer = setTimeout(bpGdSaveDirtyTabs, 4000);
+  bpGdIdleTimer = setTimeout(bpGdSaveDirtyTabs, bpGdRetryDelay());
 }
 
 async function bpGdSaveDirtyTabs() {
   if (!bpGdUrl) return;
-  let saved = false, again = false;
+  let saved = false, again = false, failed = false, failMsg = "";
   for (const t of ta.slice()) {
     if (!(t.dirty && t.handle && t.handle.__gd) || t.ghConflict || (t.gdRestored && !t.gdVerified)) continue;
     if (t.writing) { again = true; continue; }
@@ -1920,15 +1945,22 @@ async function bpGdSaveDirtyTabs() {
       a2(t); Hc(); saved = true;
     } catch (e) {
       console.error(`Fallo al autoguardar en Drive "${t.title}"`, e);
+      failed = true; failMsg = (e && e.message) || "error desconocido";
     } finally {
       t.writing = false;
     }
     if (t.dirty && !t.ghConflict) again = true;
   }
-  window.bpCloudFail = false;
+  if (saved) bpGdFailCount = 0;
+  else if (failed) bpGdFailCount = Math.min(bpGdFailCount + 1, 4);
+  window.bpCloudFail = failed && !saved;
   try { bpUpdateRepoIndicator(); } catch (e) {}
   if (saved) { xo("Guardado en Drive"); setTimeout(() => xo("Listo"), 1400); }
-  if (again) bpGdIdleTimer = setTimeout(bpGdSaveDirtyTabs, 4000);
+  if (failed && !saved) {
+    const seg = Math.round(bpGdRetryDelay() / 1000);
+    xo("\u26A0 No se pudo subir a Drive: " + failMsg + (again ? ` (reintento en ${seg} s)` : ""));
+  }
+  if (again) bpGdIdleTimer = setTimeout(bpGdSaveDirtyTabs, bpGdRetryDelay());
 }
 
 Nt.onDidChangeModelContent(bpGdScheduleIdleSave);
