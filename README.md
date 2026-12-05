@@ -108,6 +108,18 @@ En el panel de GitHub (icono del gato, `Alt+R`) basta con pegar el token y pulsa
 - Los enlaces `[[nota]]` y los enlaces relativos se resuelven dentro del repositorio del archivo abierto. No se puede crear archivos ni eliminar en la raíz `GH:`, ni eliminar un repositorio entero.
 - El token se guarda en el navegador. En un token «fine-grained», concede acceso solo a los repositorios que quieras ver.
 
+## GIT: historial de versiones y conflictos (commits de GitHub)
+
+Cada guardado en GitHub es un commit, así que GitHub ya guarda todas las versiones de cada archivo. BubiPad lo aprovecha de tres formas:
+
+- **Fusión automática.** Si al guardar GitHub tiene una versión más nueva (editaste desde otro dispositivo), BubiPad trae esa versión y la de partida (la que tenía tu pestaña) y fusiona las tres por líneas. Si vuestros cambios no se pisan, se fusiona solo y se guarda con un commit «Fusión automática…»; no se pierde nada de ninguno.
+- **Conflicto real.** Si tocasteis las mismas líneas, el autoguardado de ese archivo se pausa y GitHub no se modifica. El aviso ⇅ de la pestaña abre un panel con las diferencias y las opciones: *Fusionar y guardar* (si se puede), *Guardar la mía*, *Usar la de GitHub* (Ctrl+Z recupera tu texto) o abrir el historial. Lo que no elijas sigue en el historial de commits.
+- **Historial del archivo** (GIT › «Historial del archivo…»): los últimos 30 commits del archivo abierto, con fecha, autor y mensaje. Al pulsar uno se ven las diferencias respecto a lo que tienes y se puede **Restaurar**: la versión se carga en el editor y se guarda como un commit nuevo (restaurar no reescribe nada).
+
+**Commits agrupados por inactividad.** Para que el historial no se llene de un commit cada 2 minutos, mientras sigues editando un archivo los autoguardados se agrupan en **un solo commit** (el de la primera vez que se guardó en esa tanda). La tanda se cierra tras **10 minutos sin guardar** ese archivo (`BP_GH_GROUP_IDLE_MS`), al guardar con un mensaje especial (fusión, restaurar, sobrescribir) o en cuanto alguien añade otro commit encima: nunca se toca un commit ajeno. Técnicamente, la punta de la rama se reescribe con un push forzado, así que **no funciona en ramas protegidas** que prohíban force-push; en ese caso, tras dos fallos, BubiPad vuelve a hacer un commit por guardado.
+
+Los mensajes de commit indican el dispositivo («Editar Nota.md desde BubiPad (iPad)») para saber desde dónde se hizo cada cambio. El historial solo existe para archivos de GitHub; Drive conserva su aviso ⇅ de siempre.
+
 ## Google Drive: una carpeta con tu propio script (URL + clave)
 
 Funciona igual que GitHub: pegas unas credenciales, se guardan en el navegador y la carpeta se abre en el explorador. En vez de un token, se usan la **URL** y la **clave** de un pequeño script de Google Apps Script que corre con tu cuenta (`drive-bridge/Code.gs`). No hace falta Google Cloud ni verificación de la app, y no caduca.
@@ -117,19 +129,19 @@ Funciona igual que GitHub: pegas unas credenciales, se guardan en el navegador y
 1. En https://script.new pega `drive-bridge/Code.gs` y cambia `CLAVE` por una cadena larga y aleatoria. Opcional: pon en `CARPETA_RAIZ` el ID de la carpeta a la que quieres limitar BubiPad (vacío = todo «Mi unidad»).
 2. Ejecuta la función `autorizar` y concede el permiso de Drive (es tu script: «Configuración avanzada» → «Ir a…»).
 3. Implementar → Nueva implementación → **Aplicación web** → Ejecutar como: **Yo** · Acceso: **Cualquier usuario**. Copia la URL (`…/exec`).
-4. En BubiPad: botón **Drive** (barra), menú GIT › «Abrir carpeta de Google Drive…» o el enlace **DRIVE** de la pantalla de inicio → pega URL y clave → «Conectar y abrir». El panel de GitHub ya no tiene botón en la barra: se abre desde el menú GIT › «Abrir repositorio de GitHub…» (o `Alt+R`).
+4. En BubiPad: menú **GIT › «Abrir carpeta de Google Drive…»** → pega URL y clave → «Conectar y abrir». El panel de GitHub ya no tiene botón en la barra: se abre desde el menú GIT › «Abrir repositorio de GitHub…» (o `Alt+R`).
 
 **Uso**
 
-- **Almacenamiento principal:** al arrancar, si hay credenciales de Drive guardadas, la app abre la carpeta de Drive (aunque la última sesión fuera de GitHub). Si no hay pestañas abiertas de la sesión anterior, abre además el archivo «home» en vista previa, con la misma búsqueda que el botón HOME (`Home.md`, luego nombres que empiezan por «home», luego los que lo contienen; gana el que esté en la carpeta más superficial). Si cierras la carpeta con ✕ / «Cerrar carpeta», Drive no se vuelve a abrir solo hasta que lo conectes de nuevo.
-- **GitHub no se carga al arrancar:** ni solo ni como alternativa si Drive falla; se conecta a mano desde el menú GIT.
+- **Alternativa a GitHub:** GitHub es el almacenamiento por defecto y es lo que se abre al arrancar. Drive se abre a mano desde el menú GIT (no hay botón en la barra ni enlace en la pantalla de inicio) y solo arranca solo si no hay ningún token de GitHub guardado.
+- **Pestañas de ambos a la vez:** una pestaña solo se guarda en su propio servicio; abrir Drive sustituye al explorador de GitHub y viceversa, pero las pestañas ya abiertas siguen siendo de donde vinieron.
 - **Arranque rápido:** el árbol de Drive se guarda en el navegador; al abrir se pinta al instante, se abre «home» y el árbol real se refresca en segundo plano. Los cambios se suben ~4 s después de dejar de escribir.
 - **Más velocidad (opcional):** actualiza `drive-bridge/Code.gs` (reimplementar con «Nueva versión») y, para listar el árbol más rápido, activa el servicio «Drive API» v3 en Apps Script y vuelve a ejecutar `autorizar`.
 - **Tab tras una palabra** (2+ letras): lista de palabras del documento que empiezan igual (Tab/Intro elige la primera, 1–9 elige por número). Sin coincidencias, Tab sangra como siempre.
 - **Pantalla de inicio:** ARCHIVO · HOME · DRIVE · SALIR. El enlace DRIVE conecta con lo guardado (y abre el «home» si no hay pestañas).
-- **Punto de color del botón Drive:** verde = conectado a Drive (el autoguardado está activo: cada minuto, al perder el foco y al cerrar la pestaña); ámbar = aviso (archivo modificado desde otro sitio, no se pudo guardar, o credenciales guardadas sin conectar); azul = carpeta local abierta; rojo = sin carpeta. El texto al pasar el ratón por encima lo explica.
-- Una vez guardadas las credenciales, el enlace DRIVE de la pantalla de inicio conecta directamente. Solo hay un explorador a la vez: abrir Drive sustituye al de GitHub y viceversa (cada uno recuerda sus credenciales). Al arrancar tiene prioridad Drive.
-- El explorador muestra el árbol bajo la carpeta raíz del script (archivos de texto/Markdown e imágenes). Se guarda automáticamente como con GitHub (cada 60 s, al perder el foco y con `Ctrl+S`).
+- **Punto de color junto al menú GIT:** verde = conectado a GitHub o Drive (el autoguardado está activo: cada 2 minutos, al perder el foco y al cerrar la pestaña); ámbar = aviso (archivo modificado desde otro sitio, no se pudo guardar, o credenciales guardadas sin conectar); azul = carpeta local abierta; rojo = sin carpeta. El texto al pasar el ratón por encima lo explica.
+- Solo hay un explorador a la vez: abrir Drive sustituye al de GitHub y viceversa.
+- El explorador muestra el árbol bajo la carpeta raíz del script (archivos de texto/Markdown e imágenes). Se guarda automáticamente como con GitHub (cada 120 s, al perder el foco y con `Ctrl+S`).
 - **Conflictos:** cada archivo guarda su fecha de modificación en Drive (hace el papel del `sha` de GitHub). Si alguien lo cambió desde otro sitio, el autoguardado se pausa y el aviso ⇅ de la pestaña permite sobrescribir con tu versión.
 - Eliminar manda el archivo a la **papelera de Drive** (recuperable). Los enlaces relativos, `[[wikilinks]]` e imágenes se resuelven dentro de la carpeta de Drive.
 - Los archivos nativos de Google (Docs, Hojas…) no se listan; sí los `.md` y `.txt` subidos a Drive.
@@ -143,29 +155,6 @@ disponibles "de fábrica" (sin necesidad de elegir una carpeta local, algo
 que iOS no permite). Se cargan por `fetch()` desde el propio origen de la
 app, así que funcionan igual en escritorio, Android e iOS, y quedan
 cacheados por el Service Worker para uso sin conexión tras la primera carga.
-
-## OneDrive: almacenamiento alternativo (Microsoft Graph)
-
-Funciona como Drive (mismo explorador, autoguardado a los ~4 s, avisos de conflicto, enlaces, wikilinks e imágenes) pero contra tu OneDrive. Solo hay acceso desde el menú **GIT › Abrir carpeta de OneDrive…** (sin icono en la barra). No necesita servidor ni script: la app habla directamente con Microsoft Graph usando inicio de sesión OAuth (código + PKCE) y no depende de ninguna librería.
-
-### Registrar la app en Azure (una sola vez)
-
-1. Entra en https://entra.microsoft.com (o portal.azure.com) con tu cuenta de Microsoft → **Identidad › Aplicaciones › Registros de aplicaciones › Nuevo registro**.
-2. Nombre: `BubiPad`. Tipos de cuenta: **Cuentas en cualquier directorio organizativo y cuentas Microsoft personales**. Registrar.
-3. **Autenticación › Agregar una plataforma › Aplicación de página única (SPA)**. URI de redirección: la que muestra el panel de BubiPad (p. ej. `https://juanmagallego.github.io/bubipad/`, con la barra final). Debe ser *SPA*, no «Web» ni «Móvil y escritorio». Para probar en local añade también `http://localhost:8000/`.
-4. **Permisos de API › Agregar un permiso › Microsoft Graph › Permisos delegados**: `Files.ReadWrite` (y `offline_access`, `openid`, `profile` si no aparecen). No hace falta consentimiento de administrador.
-5. En **Información general** copia el **ID de aplicación (cliente)**.
-
-### Conectar
-
-Menú **GIT › Abrir carpeta de OneDrive…** → pega el ID, opcionalmente una carpeta raíz (p. ej. `Notas`; vacío = todo tu OneDrive; la carpeta debe existir) → **Conectar y abrir**. Te lleva a Microsoft, aceptas el permiso y vuelves a BubiPad con la carpeta abierta.
-
-- Lo último que abres manda al arrancar: si fue OneDrive, arranca con OneDrive; si fue Drive, con Drive. GitHub sigue sin cargarse solo. «Cerrar carpeta» con OneDrive abierto hace que al reiniciar vuelva el arranque normal (Drive).
-- **Sesión:** Microsoft limita a 24 h el token de las apps web. Al arrancar con la sesión caducada, BubiPad intenta renovarla solo (una vez por pestaña, sin pantallas si tu sesión de Microsoft sigue viva); si no puede, avisa en ámbar y basta con repetir «Conectar y abrir». Los cambios sin subir se conservan localmente.
-- Los conflictos se detectan con el eTag del archivo (cabecera If-Match). Eliminar manda a la papelera de OneDrive.
-- Las pestañas de Drive y de OneDrive no se mezclan: una pestaña solo se guarda en su servicio.
-- Se listan `.md`, `.txt`, texto e imágenes; no los cuadernos de OneNote ni los accesos directos.
-- **Olvidar credenciales de OneDrive** (menú GIT) borra el ID y los tokens de este navegador.
 
 ## Formato de `index.json`
 

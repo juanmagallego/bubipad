@@ -19,7 +19,6 @@ const APP_SHELL = [
   "./font-init.js",
   "./viewport-fix.js",
   "./storage-shim.js",
-  "./onedrive.js",
   "./sw-register.js",
   "./manifest.webmanifest",
   "./autocorrect.json",
@@ -77,11 +76,6 @@ self.addEventListener("fetch", (event) => {
   if (req.url.includes("api.github.com")) return;
   // Ni la API de Drive (puente Apps Script): siempre red.
   if (req.url.includes("script.google.com") || req.url.includes("script.googleusercontent.com")) return;
-
-  // Ni OneDrive (Microsoft Graph, inicio de sesión y descargas temporales): siempre red, sin tocar la petición.
-  if (/(graph\.microsoft\.com|login\.microsoftonline\.com|\.1drv\.com|microsoftpersonalcontent\.com|\.sharepoint\.com|onedrive\.live\.com)/.test(req.url)) return;
-  // Vuelta del inicio de sesión de Microsoft (?code=…&state=…): no cachear la página con el código de un solo uso.
-  if (/[?&]code=/.test(req.url) && /[?&]state=/.test(req.url)) return;
 
   // Recursos estáticos pesados: caché primero, refresco en segundo plano.
   if (isStaticAsset(req.url)) {
