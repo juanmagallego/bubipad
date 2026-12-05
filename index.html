@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' https: http: data: blob:; connect-src 'self' data: blob: https://api.github.com https://script.google.com https://script.googleusercontent.com;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' https: http: data: blob:; connect-src 'self' data: blob: https://api.github.com https://script.google.com https://script.googleusercontent.com https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://onedrive.live.com;" />
   <title>BubiPad</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/bubipad-mascot.svg" />
@@ -175,6 +175,16 @@
     <button id="drive-forget-btn" class="wide">Olvidar credenciales</button>
   </div>
 
+  <div id="onedrive-popup">
+    <div id="onedrive-status-text">Sin conectar</div>
+    <input id="onedrive-client-input" type="text" class="gh-input" placeholder="ID de aplicación (cliente) de Azure" title="El «ID de aplicación (cliente)» del registro de la app en Azure (ver README: OneDrive)" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <input id="onedrive-folder-input" type="text" class="gh-input" placeholder="Carpeta raíz (opcional), p. ej. Notas" title="Ruta de una carpeta de tu OneDrive. Vacío = todo OneDrive" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <div class="od-hint">URI de redirección (regístrala en Azure como «SPA»):</div>
+    <input id="onedrive-redirect-input" type="text" class="gh-input" readonly spellcheck="false" />
+    <button id="onedrive-connect-btn" class="wide">Conectar y abrir</button>
+    <button id="onedrive-forget-btn" class="wide">Olvidar credenciales</button>
+  </div>
+
   <div id="file-search-popup">
     <input id="file-search-input" type="text" class="gh-input" placeholder="Buscar archivo por nombre…" autocomplete="off" />
     <div id="file-search-results"></div>
@@ -192,6 +202,7 @@
   </div>
 
   <script src="storage-shim.js"></script>
+  <script src="onedrive.js"></script>
   <script src="vendor/monaco-bundle.js"></script>
   <script src="sw-register.js"></script>
 </body>

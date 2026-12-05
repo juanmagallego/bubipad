@@ -144,6 +144,29 @@ que iOS no permite). Se cargan por `fetch()` desde el propio origen de la
 app, así que funcionan igual en escritorio, Android e iOS, y quedan
 cacheados por el Service Worker para uso sin conexión tras la primera carga.
 
+## OneDrive: almacenamiento alternativo (Microsoft Graph)
+
+Funciona como Drive (mismo explorador, autoguardado a los ~4 s, avisos de conflicto, enlaces, wikilinks e imágenes) pero contra tu OneDrive. Solo hay acceso desde el menú **GIT › Abrir carpeta de OneDrive…** (sin icono en la barra). No necesita servidor ni script: la app habla directamente con Microsoft Graph usando inicio de sesión OAuth (código + PKCE) y no depende de ninguna librería.
+
+### Registrar la app en Azure (una sola vez)
+
+1. Entra en https://entra.microsoft.com (o portal.azure.com) con tu cuenta de Microsoft → **Identidad › Aplicaciones › Registros de aplicaciones › Nuevo registro**.
+2. Nombre: `BubiPad`. Tipos de cuenta: **Cuentas en cualquier directorio organizativo y cuentas Microsoft personales**. Registrar.
+3. **Autenticación › Agregar una plataforma › Aplicación de página única (SPA)**. URI de redirección: la que muestra el panel de BubiPad (p. ej. `https://juanmagallego.github.io/bubipad/`, con la barra final). Debe ser *SPA*, no «Web» ni «Móvil y escritorio». Para probar en local añade también `http://localhost:8000/`.
+4. **Permisos de API › Agregar un permiso › Microsoft Graph › Permisos delegados**: `Files.ReadWrite` (y `offline_access`, `openid`, `profile` si no aparecen). No hace falta consentimiento de administrador.
+5. En **Información general** copia el **ID de aplicación (cliente)**.
+
+### Conectar
+
+Menú **GIT › Abrir carpeta de OneDrive…** → pega el ID, opcionalmente una carpeta raíz (p. ej. `Notas`; vacío = todo tu OneDrive; la carpeta debe existir) → **Conectar y abrir**. Te lleva a Microsoft, aceptas el permiso y vuelves a BubiPad con la carpeta abierta.
+
+- Lo último que abres manda al arrancar: si fue OneDrive, arranca con OneDrive; si fue Drive, con Drive. GitHub sigue sin cargarse solo. «Cerrar carpeta» con OneDrive abierto hace que al reiniciar vuelva el arranque normal (Drive).
+- **Sesión:** Microsoft limita a 24 h el token de las apps web. Al arrancar con la sesión caducada, BubiPad intenta renovarla solo (una vez por pestaña, sin pantallas si tu sesión de Microsoft sigue viva); si no puede, avisa en ámbar y basta con repetir «Conectar y abrir». Los cambios sin subir se conservan localmente.
+- Los conflictos se detectan con el eTag del archivo (cabecera If-Match). Eliminar manda a la papelera de OneDrive.
+- Las pestañas de Drive y de OneDrive no se mezclan: una pestaña solo se guarda en su servicio.
+- Se listan `.md`, `.txt`, texto e imágenes; no los cuadernos de OneNote ni los accesos directos.
+- **Olvidar credenciales de OneDrive** (menú GIT) borra el ID y los tokens de este navegador.
+
 ## Formato de `index.json`
 
 ```json
