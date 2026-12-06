@@ -1625,3 +1625,32 @@ html[data-theme="light"] {
 #sync-panel .sp-del { background: rgba(248, 81, 73, 0.22); }
 #sync-panel .sp-ctx { opacity: 0.65; }
 #sync-panel .sp-gap { opacity: 0.5; text-align: center; }
+
+/* ---- Mónaco: textareas ocultos de entrada (teclado/IME) ----
+   Mónaco los esconde con su propio CSS (vendor/monaco-bundle.css). Si ese archivo no carga
+   (falta, 404 o caché antigua del Service Worker) se ven como un cuadro blanco redimensionable
+   y el editor no recibe el texto. Estas reglas los mantienen invisibles pase lo que pase. */
+.monaco-editor .inputarea,
+.monaco-editor textarea.inputarea,
+.monaco-editor .native-edit-context,
+.monaco-editor .ime-text-area {
+  position: absolute !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  outline: none !important;
+  resize: none !important;
+  overflow: hidden !important;
+  color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  opacity: 0;
+  z-index: -10 !important;
+}
+.monaco-editor .ime-text-area { width: 1px; height: 1px; }
+.monaco-editor .inputarea.ime-input {
+  z-index: 10 !important;
+  opacity: 1;
+}
