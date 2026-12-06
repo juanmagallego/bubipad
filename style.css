@@ -1654,3 +1654,36 @@ html[data-theme="light"] {
   z-index: 10 !important;
   opacity: 1;
 }
+
+/* OneDrive (mismo aspecto que el panel de Drive; se abre desde el menú GIT) */
+#onedrive-popup {
+  display: none;
+  position: fixed;
+  z-index: 200;
+  width: 280px;
+  max-width: calc(100vw - 8px);
+  background: var(--toolbar-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  padding: 10px;
+}
+#onedrive-status-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-fg);
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+#onedrive-popup .od-hint {
+  font-size: 11px;
+  color: var(--text-fg);
+  opacity: 0.7;
+  margin-bottom: 4px;
+}
+#onedrive-redirect-input { opacity: 0.85; }
+#onedrive-popup button.wide {
+  width: 100%;
+  margin-bottom: 8px;
+}
+#onedrive-forget-btn { display: none; }

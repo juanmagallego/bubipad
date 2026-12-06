@@ -120,6 +120,19 @@ Cada guardado en GitHub es un commit, así que GitHub ya guarda todas las versio
 
 Los mensajes de commit indican el dispositivo («Editar Nota.md desde BubiPad (iPad)») para saber desde dónde se hizo cada cambio. El historial solo existe para archivos de GitHub; Drive conserva su aviso ⇅ de siempre.
 
+## OneDrive (alternativa, desde el menú GIT)
+
+GitHub sigue siendo lo que se abre al arrancar. OneDrive es otra alternativa, igual que Drive: **GIT › Abrir carpeta de OneDrive…** (no hay icono). Funciona como Drive (explorador, autoguardado, avisos de conflicto con el eTag, enlaces, wikilinks e imágenes), pero la app habla directamente con Microsoft Graph con inicio de sesión OAuth (código + PKCE); no hace falta servidor ni script. El código está en `onedrive.js`.
+
+**Registro en Azure (una vez):** Entra › Registros de aplicaciones › Nuevo registro, con cuentas «de cualquier directorio y cuentas Microsoft personales». Autenticación › plataforma **Aplicación de página única (SPA)** con la URI de redirección que muestra el panel de BubiPad (p. ej. `https://juanmagallego.github.io/bubipad/`, con la barra final). Permisos de Microsoft Graph delegados: `Files.ReadWrite` (más `offline_access`, `openid`, `profile`).
+
+**Conectar:** pega el *ID de aplicación (cliente)*, opcionalmente una carpeta raíz (p. ej. `Notas`; vacío = todo tu OneDrive; la carpeta debe existir) y pulsa **Conectar y abrir**. Te lleva a Microsoft y vuelve a BubiPad con la carpeta abierta.
+
+- **Sesión:** Microsoft limita a 24 h el token de las apps web. Pasado ese tiempo, o si falla, aviso en ámbar y basta con repetir «Conectar y abrir». Los cambios sin subir se conservan en el navegador.
+- **Arranque:** siempre vuelve GitHub (o Drive si no hay token de GitHub). OneDrive solo se abre solo al volver de la página de inicio de sesión. Una pestaña de OneDrive que quede abierta tras reiniciar solo se guarda cuando vuelvas a abrir OneDrive desde el menú (cada pestaña solo se guarda en su propio servicio).
+- Se listan `.md`, `.txt`, texto e imágenes; no los cuadernos de OneNote ni los accesos directos. Eliminar manda a la papelera de OneDrive.
+- **GIT › Olvidar credenciales de OneDrive** borra el ID y los tokens de este navegador.
+
 ## Google Drive: una carpeta con tu propio script (URL + clave)
 
 Funciona igual que GitHub: pegas unas credenciales, se guardan en el navegador y la carpeta se abre en el explorador. En vez de un token, se usan la **URL** y la **clave** de un pequeño script de Google Apps Script que corre con tu cuenta (`drive-bridge/Code.gs`). No hace falta Google Cloud ni verificación de la app, y no caduca.
