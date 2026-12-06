@@ -157,7 +157,7 @@
     if (!res.ok) {
       var invalid = /^(invalid_grant|interaction_required|login_required|consent_required)$/.test(data.error || "");
       throw err(invalid ? "auth" : "server", invalid
-        ? "La sesión de OneDrive caducó. Abre GIT › Abrir carpeta de OneDrive… y pulsa «Conectar y abrir»."
+        ? "La sesión de OneDrive caducó. Abre SINC › Abrir carpeta de OneDrive… y pulsa «Conectar y abrir»."
         : authErrorText(data.error, data.error_description), { detail: data.error });
     }
     return data;
@@ -205,7 +205,7 @@
   async function token(force) {
     var t = loadTok();
     if (!t || !t.refresh || (cfg.clientId && t.clientId !== cfg.clientId)) {
-      throw err("auth", "Sin sesión de OneDrive. Abre GIT › Abrir carpeta de OneDrive… y pulsa «Conectar y abrir».");
+      throw err("auth", "Sin sesión de OneDrive. Abre SINC › Abrir carpeta de OneDrive… y pulsa «Conectar y abrir».");
     }
     if (!force && t.access && t.exp > Date.now()) return t.access;
     if (!refreshing) {
@@ -244,7 +244,7 @@
     var code = { 401: "auth", 403: "forbidden", 404: "notfound", 409: "exists", 412: "conflict", 423: "locked", 507: "quota" }[res.status] || "server";
     if (res.status === 400) code = "invalid";
     var msg = {
-      auth: "La sesión de OneDrive caducó. Abre GIT › Abrir carpeta de OneDrive… y pulsa «Conectar y abrir».",
+      auth: "La sesión de OneDrive caducó. Abre SINC › Abrir carpeta de OneDrive… y pulsa «Conectar y abrir».",
       forbidden: "Microsoft no permite esa operación (permisos de la aplicación o del archivo).",
       notfound: "Archivo o carpeta no encontrados en OneDrive.",
       exists: "Ya existe un elemento con ese nombre.",

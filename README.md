@@ -108,21 +108,21 @@ En el panel de GitHub (icono del gato, `Alt+R`) basta con pegar el token y pulsa
 - Los enlaces `[[nota]]` y los enlaces relativos se resuelven dentro del repositorio del archivo abierto. No se puede crear archivos ni eliminar en la raíz `GH:`, ni eliminar un repositorio entero.
 - El token se guarda en el navegador. En un token «fine-grained», concede acceso solo a los repositorios que quieras ver.
 
-## GIT: historial de versiones y conflictos (commits de GitHub)
+## SINC: historial de versiones y conflictos (commits de GitHub)
 
 Cada guardado en GitHub es un commit, así que GitHub ya guarda todas las versiones de cada archivo. BubiPad lo aprovecha de tres formas:
 
 - **Fusión automática.** Si al guardar GitHub tiene una versión más nueva (editaste desde otro dispositivo), BubiPad trae esa versión y la de partida (la que tenía tu pestaña) y fusiona las tres por líneas. Si vuestros cambios no se pisan, se fusiona solo y se guarda con un commit «Fusión automática…»; no se pierde nada de ninguno.
 - **Conflicto real.** Si tocasteis las mismas líneas, el autoguardado de ese archivo se pausa y GitHub no se modifica. El aviso ⇅ de la pestaña abre un panel con las diferencias y las opciones: *Fusionar y guardar* (si se puede), *Guardar la mía*, *Usar la de GitHub* (Ctrl+Z recupera tu texto) o abrir el historial. Lo que no elijas sigue en el historial de commits.
-- **Historial del archivo** (GIT › «Historial del archivo…»): los últimos 30 commits del archivo abierto, con fecha, autor y mensaje. Al pulsar uno se ven las diferencias respecto a lo que tienes y se puede **Restaurar**: la versión se carga en el editor y se guarda como un commit nuevo (restaurar no reescribe nada).
+- **Historial del archivo** (SINC › «Historial del archivo…»): los últimos 30 commits del archivo abierto, con fecha, autor y mensaje. Al pulsar uno se ven las diferencias respecto a lo que tienes y se puede **Restaurar**: la versión se carga en el editor y se guarda como un commit nuevo (restaurar no reescribe nada).
 
 **Commits agrupados por inactividad.** Para que el historial no se llene de un commit cada 2 minutos, mientras sigues editando un archivo los autoguardados se agrupan en **un solo commit** (el de la primera vez que se guardó en esa tanda). La tanda se cierra tras **10 minutos sin guardar** ese archivo (`BP_GH_GROUP_IDLE_MS`), al guardar con un mensaje especial (fusión, restaurar, sobrescribir) o en cuanto alguien añade otro commit encima: nunca se toca un commit ajeno. Técnicamente, la punta de la rama se reescribe con un push forzado, así que **no funciona en ramas protegidas** que prohíban force-push; en ese caso, tras dos fallos, BubiPad vuelve a hacer un commit por guardado.
 
 Los mensajes de commit indican el dispositivo («Editar Nota.md desde BubiPad (iPad)») para saber desde dónde se hizo cada cambio. El historial solo existe para archivos de GitHub; Drive conserva su aviso ⇅ de siempre.
 
-## OneDrive (alternativa, desde el menú GIT)
+## OneDrive (alternativa, desde el menú SINC)
 
-GitHub sigue siendo lo que se abre al arrancar. OneDrive es otra alternativa, igual que Drive: **GIT › Abrir carpeta de OneDrive…** (no hay icono). Funciona como Drive (explorador, autoguardado, avisos de conflicto con el eTag, enlaces, wikilinks e imágenes), pero la app habla directamente con Microsoft Graph con inicio de sesión OAuth (código + PKCE); no hace falta servidor ni script. El código está en `onedrive.js`.
+OneDrive es otra opción de nube, igual que GitHub y Drive: **SINC › Abrir carpeta de OneDrive…** (o el botón de nube de la barra cuando OneDrive es el servicio activo). La app arranca con el **último servicio que usaste** (ver «Última nube usada»). Funciona como Drive (explorador, autoguardado, avisos de conflicto con el eTag, enlaces, wikilinks e imágenes), pero la app habla directamente con Microsoft Graph con inicio de sesión OAuth (código + PKCE); no hace falta servidor ni script. El código está en `onedrive.js`.
 
 **Registro en Azure (una vez):** Entra › Registros de aplicaciones › Nuevo registro, con cuentas «de cualquier directorio y cuentas Microsoft personales». Autenticación › plataforma **Aplicación de página única (SPA)** con la URI de redirección que muestra el panel de BubiPad (p. ej. `https://juanmagallego.github.io/bubipad/`, con la barra final). Permisos de Microsoft Graph delegados: `Files.ReadWrite` (más `offline_access`, `openid`, `profile`).
 
@@ -131,7 +131,7 @@ GitHub sigue siendo lo que se abre al arrancar. OneDrive es otra alternativa, ig
 - **Sesión:** Microsoft limita a 24 h el token de las apps web. Pasado ese tiempo, o si falla, aviso en ámbar y basta con repetir «Conectar y abrir». Los cambios sin subir se conservan en el navegador.
 - **Arranque:** siempre vuelve GitHub (o Drive si no hay token de GitHub). OneDrive solo se abre solo al volver de la página de inicio de sesión. Una pestaña de OneDrive que quede abierta tras reiniciar solo se guarda cuando vuelvas a abrir OneDrive desde el menú (cada pestaña solo se guarda en su propio servicio).
 - Se listan `.md`, `.txt`, texto e imágenes; no los cuadernos de OneNote ni los accesos directos. Eliminar manda a la papelera de OneDrive.
-- **GIT › Olvidar credenciales de OneDrive** borra el ID y los tokens de este navegador.
+- **SINC › Olvidar credenciales de OneDrive** borra el ID y los tokens de este navegador.
 
 ## Google Drive: una carpeta con tu propio script (URL + clave)
 
@@ -142,11 +142,11 @@ Funciona igual que GitHub: pegas unas credenciales, se guardan en el navegador y
 1. En https://script.new pega `drive-bridge/Code.gs` y cambia `CLAVE` por una cadena larga y aleatoria. Opcional: pon en `CARPETA_RAIZ` el ID de la carpeta a la que quieres limitar BubiPad (vacío = todo «Mi unidad»).
 2. Ejecuta la función `autorizar` y concede el permiso de Drive (es tu script: «Configuración avanzada» → «Ir a…»).
 3. Implementar → Nueva implementación → **Aplicación web** → Ejecutar como: **Yo** · Acceso: **Cualquier usuario**. Copia la URL (`…/exec`).
-4. En BubiPad: menú **GIT › «Abrir carpeta de Google Drive…»** → pega URL y clave → «Conectar y abrir». El panel de GitHub ya no tiene botón en la barra: se abre desde el menú GIT › «Abrir repositorio de GitHub…» (o `Alt+R`).
+4. En BubiPad: menú **SINC › «Abrir carpeta de Google Drive…»** → pega URL y clave → «Conectar y abrir». El botón de nube de la barra abre el panel del servicio activo (GitHub, Drive u OneDrive); también está en SINC › «Abrir repositorio de GitHub…» (`Alt+R`).
 
 **Uso**
 
-- **Alternativa a GitHub:** GitHub es el almacenamiento por defecto y es lo que se abre al arrancar. Drive se abre a mano desde el menú GIT (no hay botón en la barra ni enlace en la pantalla de inicio) y solo arranca solo si no hay ningún token de GitHub guardado.
+- **Última nube usada:** BubiPad recuerda cuál de las tres nubes (GitHub, Drive u OneDrive) conectaste por última vez y arranca con esa. Si cierras la carpeta a propósito (Archivo › Cerrar carpeta), no se reabre sola al siguiente arranque, pero el botón de nube sigue mostrando ese servicio. La primera vez tras actualizar (sin dato guardado) se mantiene el orden de antes: GitHub si hay token, si no Drive.
 - **Pestañas de ambos a la vez:** una pestaña solo se guarda en su propio servicio; abrir Drive sustituye al explorador de GitHub y viceversa, pero las pestañas ya abiertas siguen siendo de donde vinieron.
 - **Arranque rápido:** el árbol de Drive se guarda en el navegador; al abrir se pinta al instante, se abre «home» y el árbol real se refresca en segundo plano. Los cambios se suben ~4 s después de dejar de escribir.
 - **Más velocidad (opcional):** actualiza `drive-bridge/Code.gs` (reimplementar con «Nueva versión») y, para listar el árbol más rápido, activa el servicio «Drive API» v3 en Apps Script y vuelve a ejecutar `autorizar`.
@@ -215,7 +215,7 @@ oculta automáticamente porque el navegador no soporta esa API.
 
 ## Menús y botones
 
-La barra superior tiene los menús **Archivo, Editar, Ver, Ir, GIT, EU/ES y Ayuda**; todas las funciones están en ellos. Debajo quedan solo los botones más habituales: abrir GitHub, guardar, buscar archivo (icono de carpeta), mover línea (↑/↓), esquema del documento (icono de jerarquía), buscar, vista previa/edición, EU, ES y, al final, borrar línea. «Cerrar todas las pestañas» está en Archivo. El menú Ir ya no tiene «Atrás / Adelante en el historial» (los atajos siguen funcionando). Los archivos se abren en Mónaco; la vista previa y el texto plano se eligen desde Ver. Al abrir no se busca ningún archivo «home»: sin archivos abiertos se muestra el logotipo y cuatro enlaces (Archivo = buscar, Home = siempre en vista previa, GitHub y Salir). Desde la vista previa, los enlaces a otras notas las abren también en vista previa hasta que pases a edición (doble clic, menú Ver o chip ■/□). El menú Editar incluye Copiar, Cortar y Pegar; las operaciones con líneas están en Ir, tras «Ir a la línea». El corrector arranca desactivado; los botones ES y EU fijan cada idioma y el ciclo ES → EU → ninguno está en el menú EU/ES (y en `Alt+L`). Monaco no resalta corchetes, paréntesis ni otros elementos de código, y tampoco cierra solo corchetes, paréntesis, comillas ni otros pares.
+La barra superior tiene los menús **Archivo, Editar, Ver, Ir, SINC, EU/ES y Ayuda**; todas las funciones están en ellos. Debajo quedan solo los botones más habituales: mostrar/ocultar el explorador de archivos (resaltado cuando está visible; `Ctrl+P`), el **botón de nube** (su icono cambia según el servicio activo —GitHub, Drive u OneDrive— y su punto de color indica el estado: verde conectado, azul carpeta local, ámbar aviso o sesión caducada, rojo sin carpeta; la pantalla de inicio muestra el mismo botón con su punto y conecta con ese servicio), guardar, buscar archivo (icono de carpeta), mover línea (↑/↓), esquema del documento (icono de jerarquía), buscar, vista previa/edición, EU, ES y, al final, borrar línea. «Cerrar todas las pestañas» está en Archivo. El menú Ir ya no tiene «Atrás / Adelante en el historial» (los atajos siguen funcionando). Los archivos se abren en Mónaco; la vista previa y el texto plano se eligen desde Ver. Al abrir no se busca ningún archivo «home»: sin archivos abiertos se muestra el logotipo y cuatro enlaces (Archivo = buscar, Home = siempre en vista previa, GitHub y Salir). Desde la vista previa, los enlaces a otras notas las abren también en vista previa hasta que pases a edición (doble clic, menú Ver o chip ■/□). El menú Editar incluye Copiar, Cortar y Pegar; las operaciones con líneas están en Ir, tras «Ir a la línea». El corrector arranca desactivado; los botones ES y EU fijan cada idioma y el ciclo ES → EU → ninguno está en el menú EU/ES (y en `Alt+L`). Monaco no resalta corchetes, paréntesis ni otros elementos de código, y tampoco cierra solo corchetes, paréntesis, comillas ni otros pares.
 
 
 ## Autocorrección

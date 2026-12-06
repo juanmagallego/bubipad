@@ -904,7 +904,7 @@ function bpTextToModel(){if(!Nt||!Xtv)return;let m=Nt.getModel();if(!m)return;le
 function bpMoveTextLine(dir){if(!Xtv)return;let ta=Xtv,value=ta.value,selStart=ta.selectionStart,selEnd=ta.selectionEnd,lineStart=value.lastIndexOf("\n",selStart-1)+1,lineEndSearch=value.indexOf("\n",selEnd),lineEnd=lineEndSearch===-1?value.length:lineEndSearch;if(dir<0){if(lineStart===0)return;let prevStart=value.lastIndexOf("\n",lineStart-2)+1,prevBlock=value.slice(prevStart,lineStart-1),currentBlock=value.slice(lineStart,lineEnd),newValue=value.slice(0,prevStart)+currentBlock+"\n"+prevBlock+value.slice(lineEnd),delta=currentBlock.length+1;ta.value=newValue,ta.selectionStart=selStart-delta,ta.selectionEnd=selEnd-delta}else{if(lineEnd===value.length)return;let nextEndSearch=value.indexOf("\n",lineEnd+1),nextEnd=nextEndSearch===-1?value.length:nextEndSearch,nextBlock=value.slice(lineEnd+1,nextEnd),currentBlock=value.slice(lineStart,lineEnd),newValue=value.slice(0,lineStart)+nextBlock+"\n"+currentBlock+value.slice(nextEnd),delta=nextBlock.length+1;ta.value=newValue,ta.selectionStart=selStart+delta,ta.selectionEnd=selEnd+delta}ta.focus(),bpTextToModel()}
 function bpDeleteTextLine(){if(!Xtv)return;let ta=Xtv,value=ta.value,selStart=ta.selectionStart,selEnd=ta.selectionEnd,lineStart=value.lastIndexOf("\n",selStart-1)+1,lineEndSearch=value.indexOf("\n",selEnd),lineEnd=lineEndSearch===-1?value.length:lineEndSearch,newValue;if(lineEndSearch!==-1)newValue=value.slice(0,lineStart)+value.slice(lineEnd+1);else if(lineStart>0)newValue=value.slice(0,lineStart-1)+value.slice(lineEnd);else newValue="";let newPos=Math.min(lineStart,newValue.length);ta.value=newValue,ta.selectionStart=ta.selectionEnd=newPos,ta.focus(),bpTextToModel()}
 if(Xtv){Xtv.addEventListener("input",bpTextToModel);Xtv.addEventListener("select",()=>sy(Xtv.value,Xtv.value.slice(Xtv.selectionStart,Xtv.selectionEnd)));Xtv.addEventListener("keyup",()=>sy(Xtv.value,Xtv.value.slice(Xtv.selectionStart,Xtv.selectionEnd)));Xtv.addEventListener("keydown",o=>{(o.ctrlKey||o.metaKey)&&!o.altKey&&(o.key==="s"||o.key==="S")&&(o.preventDefault(),document.getElementById("save-btn").click())});Xtv.addEventListener("keydown",o=>{if(o.key!=="Enter"||o.shiftKey||o.ctrlKey||o.metaKey||o.altKey)return;let ta=Xtv,value=ta.value,selStart=ta.selectionStart,selEnd=ta.selectionEnd,lineStart=value.lastIndexOf("\n",selStart-1)+1,lineEndSearch=value.indexOf("\n",selStart),lineEnd=lineEndSearch===-1?value.length:lineEndSearch,lineContent=value.slice(lineStart,lineEnd),m=lineContent.match(/^(\s*)(?:([-*+])|(\d+)([.)]))(\s+)(\[[ xX]\]\s+)?(.*)$/);if(!m)return;let[,indent,bullet,num,punct,gap,checkbox,rest]=m;o.preventDefault();if(rest&&rest.trim()&&selStart-lineStart<=indent.length+(bullet?1:num.length+punct.length)){ta.value=value.slice(0,lineStart)+"\n"+value.slice(lineStart),ta.selectionStart=ta.selectionEnd=selStart+1,ta.focus(),bpTextToModel();return}if(!rest||!rest.trim()){let newValue=value.slice(0,lineStart)+indent+value.slice(lineEnd),newPos=lineStart+indent.length;ta.value=newValue,ta.selectionStart=ta.selectionEnd=newPos}else{let markerStr=bullet?bullet:parseInt(num,10)+1+punct,insertion="\n"+indent+markerStr+gap+(checkbox?"[ ] ":""),newValue=value.slice(0,selStart)+insertion+value.slice(selEnd),newPos=selStart+insertion.length;ta.value=newValue,ta.selectionStart=ta.selectionEnd=newPos}ta.focus(),bpTextToModel()})}async function Y0e(){let o=Iu.querySelectorAll("img[data-internal-image]");for(let e of o){let t=e.dataset.internalImage;try{let{fileHandle:i}=await aq(t),n=await i.getFile(),s=URL.createObjectURL(n);e.addEventListener("load",()=>URL.revokeObjectURL(s),{once:!0}),e.src=s}catch(i){let n=document.createElement("span");n.className="pv-img-error",n.textContent=`\u26A0 No se pudo cargar "${t}" (${i.message})`,e.replaceWith(n)}}}function bpUpdateModeButtons(){Mae.classList.toggle("active",lp==="edit"),kae.classList.toggle("active",lp==="preview"),Tae&&Tae.classList.toggle("active",lp==="text"),typeof bpUpdateModeChip==="function"&&bpUpdateModeChip()}
-function nB(o){bpCaptureCursor(sp(),lp),lp&&lp!=="preview"&&(bpLastEditMode=lp),lp=o;let t=sp();t&&(t.mode=o),bpUpdateModeButtons(),Oq()}function Oq(){let o=!!sp();typeof bpUpdateModeChip==="function"&&bpUpdateModeChip();if(z0e.style.display=o?"none":"flex",Sae.style.display=o&&lp==="edit"?"block":"none",Iu.style.display=o&&lp==="preview"?"block":"none",Xtv&&(Xtv.style.display=o&&lp==="text"?"block":"none"),!o){xo("Ning\xFAn archivo abierto"),sy("");return}if(lp==="preview"){tae(Iu,jb()),Y0e(),bpPreviewShowLine(sp()),xo("Vista previa (solo lectura)")}else if(lp==="text"&&Xtv){Xtv.value=Nt.getValue(),Xtv.setSelectionRange(0,0),Xtv.scrollTop=0,bpSyncTextView(),bpRestoreCursor(sp(),"text"),xo("Listo"),sy(Xtv.value)}else{Nt.layout(),bpRestoreCursor(sp(),"edit"),Nt.focus(),xo("Listo"),sy(Nt.getValue())}}Oq();Mae.addEventListener("click",()=>lp==="edit"?nB("preview"):nB("edit"));kae.addEventListener("click",()=>lp==="preview"?bpToggleMode():nB("preview"));Tae&&Tae.addEventListener("click",()=>nB("text"));Iu.addEventListener("mouseup",()=>{let o=window.getSelection(),e=Iu.contains(o.anchorNode)?o.toString():"";sy(jb(),e)});Iu.addEventListener("dblclick",o=>{o.target.closest("a")||nB(bpEditMode())});Iu.addEventListener("click",async o=>{let wiki=o.target.closest("[data-wikilink]"),link=wiki?null:o.target.closest("[data-internal-link]");if(!wiki&&!link)return;o.preventDefault();try{if(wiki){let raw=wiki.dataset.wikilink,{path:name,anchor}=bpSplitAnchor(raw);name===""?bpScrollToHeading(anchor):(await bpKeepPreview(()=>bpOpenWikilink(name)),bpScrollToHeading(anchor)),xo(name===""?"Listo":`Abierto "${name}"`)}else{let raw=link.dataset.internalLink,{path,anchor}=bpSplitAnchor(raw);path===""?bpScrollToHeading(anchor):(await bpKeepPreview(()=>bpOpenInternalPath(path)),bpScrollToHeading(anchor)),xo(path===""?"Listo":`Abierto "${path}"`)}}catch(e){xo(`\u26A0 ${e.message}`)}});function bpShowSidebar(peek){let o=document.getElementById("sidebar"),e=document.getElementById("sidebar-toggle-btn");o.classList.remove("hidden"),o.classList.toggle("peek",!!peek),e.classList.remove("active"),bpSidebarPeeking=!!peek}function bpHideSidebar(){let o=document.getElementById("sidebar"),e=document.getElementById("sidebar-toggle-btn");o.classList.add("hidden"),o.classList.remove("peek"),e.classList.add("active"),bpSidebarPeeking=!1}var bpSidebarPeeking=!1,bpSidebarHoverTimer=null;function Rae(){document.getElementById("sidebar").classList.contains("hidden")?bpShowSidebar(!1):bpHideSidebar()}document.addEventListener("mousemove",o=>{let e=document.getElementById("sidebar"),t=document.getElementById("workspace");if(!t)return;let i=t.getBoundingClientRect();if(e.classList.contains("hidden")){o.clientX<=10&&o.clientY>=i.top&&o.clientY<=i.top+64&&(clearTimeout(bpSidebarHoverTimer),bpShowSidebar(!0))}else if(bpSidebarPeeking){let n=e.getBoundingClientRect();o.clientX>n.right+8?(clearTimeout(bpSidebarHoverTimer),bpSidebarHoverTimer=setTimeout(()=>{bpSidebarPeeking&&bpHideSidebar()},150)):clearTimeout(bpSidebarHoverTimer)}});document.getElementById("sidebar-toggle-btn").addEventListener("click",Rae);document.addEventListener("keydown",o=>{(o.ctrlKey||o.metaKey)&&o.shiftKey&&o.key.toLowerCase()==="f"&&(o.preventDefault(),Rae())});document.addEventListener("keydown",o=>{(o.ctrlKey||o.metaKey)&&!o.altKey&&!o.shiftKey&&o.key.toLowerCase()==="e"&&(o.preventDefault(),bpToggleMode())},true);document.addEventListener("keydown",o=>{(o.ctrlKey||o.metaKey)&&!o.altKey&&!o.shiftKey&&o.key.toLowerCase()==="k"&&(o.preventDefault(),bpInsertLink())},true);function bpLeaderToggleTheme(){document.getElementById("theme-btn")?.click()}
+function nB(o){bpCaptureCursor(sp(),lp),lp&&lp!=="preview"&&(bpLastEditMode=lp),lp=o;let t=sp();t&&(t.mode=o),bpUpdateModeButtons(),Oq()}function Oq(){let o=!!sp();typeof bpUpdateModeChip==="function"&&bpUpdateModeChip();if(z0e.style.display=o?"none":"flex",Sae.style.display=o&&lp==="edit"?"block":"none",Iu.style.display=o&&lp==="preview"?"block":"none",Xtv&&(Xtv.style.display=o&&lp==="text"?"block":"none"),!o){xo("Ning\xFAn archivo abierto"),sy("");return}if(lp==="preview"){tae(Iu,jb()),Y0e(),bpPreviewShowLine(sp()),xo("Vista previa (solo lectura)")}else if(lp==="text"&&Xtv){Xtv.value=Nt.getValue(),Xtv.setSelectionRange(0,0),Xtv.scrollTop=0,bpSyncTextView(),bpRestoreCursor(sp(),"text"),xo("Listo"),sy(Xtv.value)}else{Nt.layout(),bpRestoreCursor(sp(),"edit"),Nt.focus(),xo("Listo"),sy(Nt.getValue())}}Oq();Mae.addEventListener("click",()=>lp==="edit"?nB("preview"):nB("edit"));kae.addEventListener("click",()=>lp==="preview"?bpToggleMode():nB("preview"));Tae&&Tae.addEventListener("click",()=>nB("text"));Iu.addEventListener("mouseup",()=>{let o=window.getSelection(),e=Iu.contains(o.anchorNode)?o.toString():"";sy(jb(),e)});Iu.addEventListener("dblclick",o=>{o.target.closest("a")||nB(bpEditMode())});Iu.addEventListener("click",async o=>{let wiki=o.target.closest("[data-wikilink]"),link=wiki?null:o.target.closest("[data-internal-link]");if(!wiki&&!link)return;o.preventDefault();try{if(wiki){let raw=wiki.dataset.wikilink,{path:name,anchor}=bpSplitAnchor(raw);name===""?bpScrollToHeading(anchor):(await bpKeepPreview(()=>bpOpenWikilink(name)),bpScrollToHeading(anchor)),xo(name===""?"Listo":`Abierto "${name}"`)}else{let raw=link.dataset.internalLink,{path,anchor}=bpSplitAnchor(raw);path===""?bpScrollToHeading(anchor):(await bpKeepPreview(()=>bpOpenInternalPath(path)),bpScrollToHeading(anchor)),xo(path===""?"Listo":`Abierto "${path}"`)}}catch(e){xo(`\u26A0 ${e.message}`)}});function bpShowSidebar(peek){let o=document.getElementById("sidebar"),e=document.getElementById("sidebar-toggle-btn");o.classList.remove("hidden"),o.classList.toggle("peek",!!peek),e.classList.remove("active"),bpSidebarPeeking=!!peek,bpExplorerBtnSync(!peek)}function bpHideSidebar(){let o=document.getElementById("sidebar"),e=document.getElementById("sidebar-toggle-btn");o.classList.add("hidden"),o.classList.remove("peek"),e.classList.add("active"),bpSidebarPeeking=!1,bpExplorerBtnSync(!1)}function bpExplorerBtnSync(on){let b=document.getElementById("explorer-btn");b&&(b.classList.toggle("active",!!on),b.setAttribute("aria-pressed",on?"true":"false"))}var bpSidebarPeeking=!1,bpSidebarHoverTimer=null;function Rae(){document.getElementById("sidebar").classList.contains("hidden")?bpShowSidebar(!1):bpHideSidebar()}document.addEventListener("mousemove",o=>{let e=document.getElementById("sidebar"),t=document.getElementById("workspace");if(!t)return;let i=t.getBoundingClientRect();if(e.classList.contains("hidden")){o.clientX<=10&&o.clientY>=i.top&&o.clientY<=i.top+64&&(clearTimeout(bpSidebarHoverTimer),bpShowSidebar(!0))}else if(bpSidebarPeeking){let n=e.getBoundingClientRect();o.clientX>n.right+8?(clearTimeout(bpSidebarHoverTimer),bpSidebarHoverTimer=setTimeout(()=>{bpSidebarPeeking&&bpHideSidebar()},150)):clearTimeout(bpSidebarHoverTimer)}});document.getElementById("sidebar-toggle-btn").addEventListener("click",Rae);document.getElementById("explorer-btn")?.addEventListener("click",Rae);document.addEventListener("keydown",o=>{(o.ctrlKey||o.metaKey)&&o.shiftKey&&o.key.toLowerCase()==="f"&&(o.preventDefault(),Rae())});document.addEventListener("keydown",o=>{(o.ctrlKey||o.metaKey)&&!o.altKey&&!o.shiftKey&&o.key.toLowerCase()==="e"&&(o.preventDefault(),bpToggleMode())},true);document.addEventListener("keydown",o=>{(o.ctrlKey||o.metaKey)&&!o.altKey&&!o.shiftKey&&o.key.toLowerCase()==="k"&&(o.preventDefault(),bpInsertLink())},true);function bpLeaderToggleTheme(){document.getElementById("theme-btn")?.click()}
 async function bpLeaderToggleLang(){let cur=p2();try{cur==="es_ES"?await bpToggleDict("eu_ES"):cur==="eu_ES"?await bpToggleDict("eu_ES"):await bpToggleDict("es_ES")}catch(e){xo(`\u26A0 ${e.message}`)}}
 function bpLeaderToggleCase(){if(lp!=="edit"){xo("Cambia a Monaco y selecciona texto");return}let model=Nt.getModel(),sel=Nt.getSelection();if(!model||!sel||sel.isEmpty()){xo("Selecciona texto primero"),Nt.focus();return}let text=model.getValueInRange(sel),newText=text===text.toUpperCase()?text.toLowerCase():text.toUpperCase(),startOffset=model.getOffsetAt(sel.getStartPosition());Nt.executeEdits("toggle-case",[{range:sel,text:newText}]);let m2=Nt.getModel(),startPos=m2.getPositionAt(startOffset),endPos=m2.getPositionAt(startOffset+newText.length);Nt.setSelection(new DF(startPos.lineNumber,startPos.column,endPos.lineNumber,endPos.column)),Nt.focus()}
 let bpLeaderActive=!1,bpLeaderTimer=null;
@@ -1330,7 +1330,7 @@ Iu.addEventListener("click", e => {
 }, true);
 
 // Arranque: GitHub es el almacenamiento por defecto (si hay token y no se cerró a propósito). Google Drive es una
-// alternativa que se abre a mano desde el menú GIT; solo arranca solo si no hay ningún token de GitHub guardado.
+// alternativa que se abre a mano desde el menú SINC; se abre solo al arrancar si fue el último servicio usado.
 async function bpGhTryRestore() {
   let odMsg = null;
   try {                                   // ¿volvemos de iniciar sesión en Microsoft? Entonces se abre OneDrive; si no, arranque normal
@@ -1342,29 +1342,37 @@ async function bpGhTryRestore() {
     bpGdProv = "gs"; bpGdUrl = null; bpGdKey = null;
   }
   if (odMsg) setTimeout(() => xo(odMsg), 1500);
-  bpGdLoadCreds().catch(() => {});      // credenciales de Drive en memoria, por si hay pestañas de Drive restauradas
   try {
-    let st = await bpGhStorageGet(["gh_token", "gh_owner", "gh_repo", "gh_branch", "gh_closed", "gh_repos", "gh_auto", "gh_last_repo", "gd_url", "gd_key", "gd_closed"]) || {};
-    if (st.gh_token) {
-      if (!st.gh_closed) {
-        bpGhToken = st.gh_token;
-        bpGhReconcileRestoredTabs().catch(() => {});
-        let list = Array.isArray(st.gh_repos) && st.gh_repos.length ? st.gh_repos :
-          (st.gh_owner && st.gh_repo ? [{ owner: st.gh_owner, repo: st.gh_repo, branch: st.gh_branch }] : []);
-        if (st.gh_auto) {
-          // Se vuelve a consultar para recoger repositorios nuevos o permisos cambiados; si falla, sirve la lista guardada
-          try { let d = await bpGhDiscoverRepos(); if (d.repos.length) list = d.repos; } catch (e) { console.error("No se pudo actualizar la lista de repositorios", e); }
+    let st = await bpGhStorageGet(["gh_token", "gh_owner", "gh_repo", "gh_branch", "gh_closed", "gh_repos", "gh_auto", "gh_last_repo", "gd_url", "gd_key", "gd_closed", "od_client", "od_closed", "cloud_last"]) || {};
+    // El último servicio de nube usado manda. Sin dato guardado (primera vez tras actualizar): GitHub si hay token, si no Drive.
+    let last = BP_CLOUD[st.cloud_last] ? st.cloud_last : (st.gh_token ? "gh" : (st.gd_url && st.gd_key ? "gd" : (st.od_client ? "od" : null)));
+    if (last) { bpCloudLast = last; bpUpdateRepoIndicator(); }
+    if (last === "od") {
+      if (st.od_client && !st.od_closed && await bpOdTryRestore()) return;
+      bpGdLoadCreds().catch(() => {});
+    } else {
+      bpGdLoadCreds().catch(() => {});    // credenciales de Drive en memoria, por si hay pestañas de Drive restauradas
+      if (last === "gh") {
+        if (st.gh_token && !st.gh_closed) {
+          bpGhToken = st.gh_token;
+          bpGhReconcileRestoredTabs().catch(() => {});
+          let list = Array.isArray(st.gh_repos) && st.gh_repos.length ? st.gh_repos :
+            (st.gh_owner && st.gh_repo ? [{ owner: st.gh_owner, repo: st.gh_repo, branch: st.gh_branch }] : []);
+          if (st.gh_auto) {
+            // Se vuelve a consultar para recoger repositorios nuevos o permisos cambiados; si falla, sirve la lista guardada
+            try { let d = await bpGhDiscoverRepos(); if (d.repos.length) list = d.repos; } catch (e) { console.error("No se pudo actualizar la lista de repositorios", e); }
+          }
+          if (list.length) {
+            bpGhLastRepo = st.gh_last_repo || null;
+            await bpGhOpenRepos(list);
+            return;
+          }
         }
-        if (list.length) {
-          bpGhLastRepo = st.gh_last_repo || null;
-          await bpGhOpenRepos(list);
-          return;
-        }
+      } else if (last === "gd") {
+        if (st.gd_url && st.gd_key && !st.gd_closed && await bpGdTryRestore(true)) return;
       }
-    } else if (st.gd_url && st.gd_key && !st.gd_closed) {
-      if (await bpGdTryRestore(true)) return;
     }
-  } catch (e) { console.error("No se pudo restaurar la conexi\u00F3n de GitHub", e); }
+  } catch (e) { console.error("No se pudo restaurar la conexi\u00F3n de la nube", e); }
   gq();   // explorador vac\u00EDo y pantalla de inicio
 }
 
@@ -1400,6 +1408,7 @@ async function bpGhConnectAndOpen(token, repoStr, branch) {
   await bpGhOpenRepos(list);
   await bpGhSetActive(true);
   await bpGhStorageSet({ gd_active: false });   // el explorador pasa a ser el de GitHub
+  bpCloudSetLast("gh");
   return notice;
 }
 
@@ -1460,7 +1469,7 @@ var bpBinaryExts=new Set(["png","jpg","jpeg","gif","webp","bmp","ico","svg","tif
 //     BASE (el blob del sha que BubiPad tenía) y se fusionan por líneas las tres (diff3). Si los cambios no se
 //     tocan, se fusiona solo y se guarda; si se pisan, se pausa el autoguardado y el aviso ⇅ abre un panel.
 //  2. Nada se pierde al sobrescribir: la versión anterior de GitHub sigue en el historial de commits.
-//  3. GIT › Historial del archivo…: últimas versiones (commits) con diferencias y «Restaurar» (queda como un
+//  3. SINC › Historial del archivo…: últimas versiones (commits) con diferencias y «Restaurar» (queda como un
 //     commit nuevo; el historial no se reescribe).
 
 function bpDeviceLabel() {
@@ -1668,7 +1677,7 @@ async function bpGhRetryConflict(tab) {
   }
 }
 
-/* --- Panel de historial y conflictos (GIT) ------------------------------ */
+/* --- Panel de historial y conflictos (SINC) ------------------------------ */
 const bpSyncPanel = document.getElementById("sync-panel");
 
 function bpSyncClose() { bpSyncPanel.style.display = "none"; bpSyncPanel.textContent = ""; }
@@ -1737,7 +1746,7 @@ function bpSyncCurrentGhTab() {
   return t;
 }
 
-// GIT › Historial del archivo…
+// SINC › Historial del archivo…
 async function bpSyncShowHistory(tab) {
   tab = tab || bpSyncCurrentGhTab();
   if (!tab) return;
@@ -1957,7 +1966,7 @@ const BP_GD_KEYS = ["gd_url", "gd_key", "gd_active", "gd_root", "gd_closed"];
 function bpCloudSave(tab) { return tab.handle.__gd ? bpGdSaveTab(tab) : bpGhSaveTab(tab); }
 
 async function bpGdApi(action, params = {}) {
-  if (!bpGdUrl) throw new Error(`${bpGdN()}: sin conectar (abre su panel desde el men\u00FA GIT).`);
+  if (!bpGdUrl) throw new Error(`${bpGdN()}: sin conectar (abre su panel desde el men\u00FA SINC).`);
   if (bpGdProv === "od") return bpOdApi(action, params);
   let ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 60000), text;
   try {
@@ -2099,12 +2108,13 @@ async function bpGdConnectAndOpen(url, key) {
     throw e;
   }
   await bpGhStorageSet({ gd_url: url, gd_key: key, gd_active: true, gd_closed: false, gd_root: bpGdRoot.name, gh_active: false });
+  bpCloudSetLast("gd");
   bpGdReconcileRestoredTabs().catch(() => {});
 }
 
 // gd_closed: la carpeta se cerró a propósito; mientras esté así, la app no abre Drive sola al arrancar
 async function bpGdSetActive(flag) {
-  if (bpGdProv === "od") return;                      // OneDrive no se reabre solo al arrancar: manda GitHub
+  if (bpGdProv === "od") return bpGhStorageSet({ od_closed: !flag });   // cerrada a propósito: no se reabre sola al arrancar
   return bpGhStorageSet({ gd_active: !!flag, gd_closed: !flag });
 }
 
@@ -2140,12 +2150,14 @@ async function bpGdTryRestore(force) {
         // el árbol real se pide a Drive en segundo plano y sustituye a la copia.
         bpGdApplyTree({ root: cache.root, items: cache.items });
         bpGhStorageSet({ gd_active: true, gd_root: bpGdRoot.name }).catch(() => {});
+        bpCloudSetLast("gd");
         bpGdLoadAndShow().catch(e => { console.error("No se pudo actualizar el \u00E1rbol de Drive", e); xo(`\u26A0 ${e.message}`); });
         if (force) await bpGdOpenHomeIfEmpty();
         return true;
       }
       await bpGdLoadAndShow();
       bpGhStorageSet({ gd_active: true, gd_root: bpGdRoot.name }).catch(() => {});
+      bpCloudSetLast("gd");
       if (force) await bpGdOpenHomeIfEmpty();
       return true;
     }
@@ -2201,8 +2213,8 @@ async function bpGdOpenFile(node) {
 }
 
 async function bpGdSaveTab(tab) {
-  if (!bpGdUrl) throw new Error(`${bpGdN()}: sin conectar (abre su panel desde el men\u00FA GIT).`);
-  if (!bpGdOwn(tab.handle)) throw new Error(`Esta pesta\u00F1a es de ${bpGdNameOf(tab.handle)}: abre esa carpeta desde el men\u00FA GIT para poder guardarla.`);
+  if (!bpGdUrl) throw new Error(`${bpGdN()}: sin conectar (abre su panel desde el men\u00FA SINC).`);
+  if (!bpGdOwn(tab.handle)) throw new Error(`Esta pesta\u00F1a es de ${bpGdNameOf(tab.handle)}: abre esa carpeta desde el men\u00FA SINC para poder guardarla.`);
   if (tab.gdRestored && !tab.gdVerified) throw new Error(`Comprobando la versi\u00F3n de ${bpGdN()} antes de guardar\u2026`);
   let h = tab.handle;
   const content = tab.model.getValue();
@@ -2475,7 +2487,7 @@ function bpGdTogglePopup() {
 
 bpGdBtn.addEventListener("click", bpGdTogglePopup);
 document.addEventListener("click", o => {
-  if (bpGdPopup.style.display === "block" && !bpGdPopup.contains(o.target) && !bpGdBtn.contains(o.target)) {
+  if (bpGdPopup.style.display === "block" && !bpGdPopup.contains(o.target) && !bpGdBtn.contains(o.target) && !o.target.closest("#github-btn")) {
     bpGdPopup.style.display = "none";
   }
 });
@@ -2545,10 +2557,11 @@ async function bpGhQuickConnect() {
 // conflictos, crear/eliminar, enlaces e imágenes usan el código de arriba. Solo cambian bpGdApi (va a onedrive.js
 // en vez de al script de Apps Script), el inicio de sesión (OAuth con redirección a Microsoft) y el panel.
 // Credenciales guardadas: od_client (ID de aplicación de Azure), od_folder (carpeta raíz opcional) y od_root (nombre).
-// El token de acceso/renovación lo guarda onedrive.js. GitHub sigue siendo lo que se abre al arrancar: OneDrive se abre
-// desde el menú GIT y solo se reabre solo al VOLVER de la página de inicio de sesión de Microsoft (ver bpGhTryRestore).
+// El token de acceso/renovación lo guarda onedrive.js. Al arrancar se abre el ÚLTIMO servicio usado (GitHub, Drive u OneDrive,
+// clave cloud_last; ver bpGhTryRestore). OneDrive se abre desde el menú SINC, desde el botón de nube o desde la pantalla de inicio.
 const BP_OD_CLIENT_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BP_OD_KEYS = ["od_client", "od_folder", "od_root"];
+var bpOdExpired = false;    // la sesión de Microsoft caducó (se muestra ámbar en el botón de nube)
 
 function bpOdUrl(clientId, folder) { return `onedrive:${clientId}:${folder || ""}`; }   // «URL» ficticia: identifica la copia del árbol
 function bpOdNormFolder(f) { return String(f || "").trim().replace(/\\/g, "/").replace(/^\/+|\/+$/g, ""); }
@@ -2567,7 +2580,8 @@ function bpOdFailed(e) {
   console.error("OneDrive", e);
   xo(`\u26A0 ${e.message}`);
   if (e && e.code === "auth") {
-    try { bpUpdateRepoIndicator("warn", "OneDrive: sesi\u00F3n caducada \u2014 men\u00FA GIT \u203A Abrir carpeta de OneDrive\u2026 \u203A Conectar y abrir"); } catch (x) {}
+    bpOdExpired = true;
+    try { bpUpdateRepoIndicator("warn", "OneDrive: sesi\u00F3n caducada \u2014 men\u00FA SINC \u203A Abrir carpeta de OneDrive\u2026 \u203A Conectar y abrir"); } catch (x) {}
   }
 }
 
@@ -2581,7 +2595,9 @@ async function bpOdTryRestore() {
   BPOneDrive.configure({ clientId: st.od_client, folder: st.od_folder || "" });
   try {
     await bpGdLoadAndShow();
-    try { await bpGhStorageSet({ od_root: bpGdRoot.name }); } catch (e) {}
+    try { await bpGhStorageSet({ od_root: bpGdRoot.name, od_closed: false }); } catch (e) {}
+    bpOdExpired = false;
+    bpCloudSetLast("od");
     bpGdReconcileRestoredTabs().catch(() => {});
     await bpGdOpenHomeIfEmpty();
     xo(`OneDrive \u00AB${bpGdRoot.name}\u00BB abierto`);
@@ -2613,14 +2629,16 @@ async function bpOdConnectAndOpen(clientId, folder) {
     bpGdUrl = prev.u; bpGdKey = prev.k; bpGdProv = prev.p;
     throw e;
   }
-  await bpGhStorageSet({ od_client: clientId, od_folder: folder, od_root: bpGdRoot.name });
+  await bpGhStorageSet({ od_client: clientId, od_folder: folder, od_root: bpGdRoot.name, od_closed: false });
+  bpOdExpired = false;
+  bpCloudSetLast("od");
   bpGdReconcileRestoredTabs().catch(() => {});
   return "ok";
 }
 
-/* --- Panel de OneDrive (se abre desde el menú GIT; sin icono en la barra) ---- */
+/* --- Panel de OneDrive (se abre desde el menú SINC o con el botón de nube de la barra) ---- */
 
-let bpOdAnchor = document.querySelector('.menu-title[data-menu="git"]') || bpGdBtn;
+let bpOdAnchor = document.getElementById("github-btn") || document.querySelector('.menu-title[data-menu="sinc"]') || bpGdBtn;
 let bpOdPopup = document.getElementById("onedrive-popup");
 let bpOdStatusEl = document.getElementById("onedrive-status-text");
 let bpOdClientInput = document.getElementById("onedrive-client-input");
@@ -2656,7 +2674,7 @@ function bpOdTogglePopup() {
 }
 
 document.addEventListener("click", o => {
-  if (bpOdPopup.style.display === "block" && !bpOdPopup.contains(o.target)) bpOdPopup.style.display = "none";
+  if (bpOdPopup.style.display === "block" && !bpOdPopup.contains(o.target) && !o.target.closest("#github-btn")) bpOdPopup.style.display = "none";
 });
 
 bpOdConnectBtn.addEventListener("click", async () => {
@@ -2677,7 +2695,9 @@ bpOdRedirectInput.addEventListener("focus", () => bpOdRedirectInput.select());
 
 bpOdForgetBtn.addEventListener("click", async () => {
   BPOneDrive.logout();
-  await bpGhStorageRemove(BP_OD_KEYS);
+  bpOdExpired = false;
+  await bpGhStorageRemove([...BP_OD_KEYS, "od_closed"]);
+  if (bpCloudLast === "od") { bpCloudLast = null; bpGhStorageRemove(["cloud_last"]).catch(() => {}); }
   if (bpGdProv === "od") {
     bpGdClearTreeCache();
     bpGdUrl = null; bpGdKey = null; bpGdRoot = null; bpGdIndex = new Map(); bpGdProv = "gs";
@@ -2689,14 +2709,94 @@ bpOdForgetBtn.addEventListener("click", async () => {
 });
 
 // Icono de GitHub junto al botón de guardar: abre el panel de GitHub y lleva el punto de estado (verde/ámbar/rojo).
-// Si faltara en el HTML, el panel se coloca bajo el título del menú GIT.
-let bpGhBtn = document.getElementById("github-btn") || document.querySelector('.menu-title[data-menu="git"]');
+// Si faltara en el HTML, el panel se coloca bajo el título del menú SINC.
+let bpGhBtn = document.getElementById("github-btn") || document.querySelector('.menu-title[data-menu="sinc"]');
 let bpGhPopup = document.getElementById("github-popup");
 let bpGhStatusEl = document.getElementById("github-status-text");
 let bpGhTokenInput = document.getElementById("github-token-input");
 let bpGhRepoInput = document.getElementById("github-repo-input");
 let bpGhConnectBtn = document.getElementById("github-connect-btn");
 let bpGhForgetBtn = document.getElementById("github-forget-btn");
+
+// ---- Servicio de nube activo: icono, nombre y punto de estado del botón de la barra y del botón de la pantalla de inicio ----
+const BP_SVG_OPEN = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+const BP_CLOUD = {
+  gh: { label: "GITHUB", name: "GitHub",
+    icon: BP_SVG_OPEN + '<path d="M8 1.5 a6.5 6.5 0 0 0 -2.05 12.67 c0.32 0.06 0.44 -0.14 0.44 -0.31 c0 -0.15 -0.01 -0.66 -0.01 -1.2 c-1.8 0.33 -2.27 -0.44 -2.41 -0.84 c-0.08 -0.21 -0.43 -0.84 -0.74 -1.01 c-0.25 -0.14 -0.61 -0.47 -0.01 -0.48 c0.57 -0.01 0.97 0.52 1.11 0.74 c0.65 1.09 1.69 0.78 2.1 0.6 c0.07 -0.47 0.25 -0.78 0.46 -0.96 c-1.61 -0.18 -3.29 -0.8 -3.29 -3.58 c0 -0.79 0.28 -1.44 0.75 -1.95 c-0.08 -0.18 -0.33 -0.92 0.07 -1.92 c0 0 0.61 -0.2 2 0.75 a6.9 6.9 0 0 1 3.64 0 c1.39 -0.95 2 -0.75 2 -0.75 c0.4 1 0.15 1.74 0.07 1.92 c0.47 0.51 0.75 1.15 0.75 1.95 c0 2.79 -1.69 3.4 -3.31 3.58 c0.26 0.23 0.49 0.67 0.49 1.35 c0 0.98 -0.01 1.76 -0.01 2 c0 0.17 0.12 0.38 0.44 0.31 A6.5 6.5 0 0 0 8 1.5 Z"/></svg>' },
+  gd: { label: "DRIVE", name: "Google Drive",
+    icon: BP_SVG_OPEN + '<path d="M5.6 2 h4.8 l4.6 8 l-2.4 4 h-9.2 l-2.4 -4 Z"/><path d="M10.4 2 l-4.6 8 l2.4 4 M5.8 10 h9.2"/></svg>' },
+  od: { label: "ONEDRIVE", name: "OneDrive",
+    icon: BP_SVG_OPEN + '<path d="M4.6 12.8 a3.1 3.1 0 0 1 -0.5 -6.15 a4.1 4.1 0 0 1 7.6 -0.6 a3.4 3.4 0 0 1 0.2 6.75 Z"/></svg>' }
+};
+// Último servicio usado: se guarda (cloud_last) y se lee sin esperas para pintar bien el botón desde el primer momento
+let bpCloudLast = (() => { try { let v = JSON.parse(localStorage.getItem("bp_cloud_last")); return BP_CLOUD[v] ? v : null; } catch (e) { return null; } })();
+let bpCloudKey = "";
+
+function bpCloudSetLast(svc) {
+  if (!BP_CLOUD[svc]) return;
+  bpCloudLast = svc;
+  bpGhStorageSet({ cloud_last: svc }).catch?.(() => {});
+  try { bpUpdateRepoIndicator(); } catch (e) {}
+}
+
+// Servicio que representa el botón: el de la carpeta abierta ahora; si no hay ninguna, el último usado
+function bpCloudService() {
+  let h = typeof wr !== "undefined" && wr && wr.handle;
+  if (h && h.__gd) return h.prov === "od" ? "od" : "gd";
+  if (h && h.__gh) return "gh";
+  return bpCloudLast || "gh";
+}
+
+function bpCloudCloseAllPopups(except) {
+  for (let [k, p] of [["gh", bpGhPopup], ["gd", bpGdPopup], ["od", bpOdPopup]]) if (k !== except && p) p.style.display = "none";
+}
+
+function bpCloudTogglePopup(svc) {
+  svc = svc || bpCloudService();
+  bpCloudCloseAllPopups(svc);
+  if (svc === "od") bpOdTogglePopup(); else if (svc === "gd") bpGdTogglePopup(); else bpGhTogglePopup();
+}
+
+// Pantalla de inicio / botón de la barra: conecta con el último servicio usado (o abre su panel si faltan credenciales)
+async function bpOdQuickConnect() {
+  let st = {};
+  try { st = await bpGhStorageGet(["od_client", "od_folder"]) || {}; } catch (e) {}
+  if (!st.od_client) { if (bpOdPopup.style.display !== "block") bpOdTogglePopup(); return; }
+  xo("Conectando con OneDrive\u2026");
+  try {
+    let r = await bpOdConnectAndOpen(st.od_client, st.od_folder);
+    if (r === "redirect") return;
+    xo(`OneDrive \u00AB${bpGdRoot.name}\u00BB abierto`);
+    await bpGdOpenHomeIfEmpty();
+  } catch (e) {
+    xo(`\u26A0 ${e.message}`);
+    if (bpOdPopup.style.display !== "block") bpOdTogglePopup();
+  }
+}
+function bpCloudQuickConnect() {
+  let svc = bpCloudService();
+  bpCloudCloseAllPopups(svc);
+  return svc === "od" ? bpOdQuickConnect() : svc === "gd" ? bpGdQuickConnect() : bpGhQuickConnect();
+}
+
+// Pinta icono, texto y punto en el botón de la barra (#github-btn) y en el de la pantalla de inicio (#welcome-cloud)
+function bpCloudRender(state, title) {
+  let svc = bpCloudService(), c = BP_CLOUD[svc];
+  let btn = document.getElementById("github-btn"), ico = document.getElementById("cloud-btn-icon");
+  let wl = document.getElementById("welcome-cloud");
+  let key = svc + "|" + state + "|" + title;
+  if (key === bpCloudKey) return;
+  bpCloudKey = key;
+  if (ico && ico.dataset.svc !== svc) { ico.innerHTML = c.icon; ico.dataset.svc = svc; }
+  if (btn) btn.title = `${title} \u2014 clic para abrir o conectar ${c.name}`;
+  if (wl) {
+    let lab = wl.querySelector(".welcome-label"), wi = wl.querySelector(".welcome-ico"), wd = wl.querySelector(".bp-repo-dot");
+    if (wi && wi.dataset.svc !== svc) { wi.innerHTML = c.icon; wi.dataset.svc = svc; }
+    if (lab) lab.textContent = c.label;
+    if (wd) wd.className = "bp-repo-dot " + state;
+    wl.title = `${title} \u2014 clic para conectar y abrir ${c.name}`;
+  }
+}
 
 let bpRepoDot = null;
 function bpEnsureRepoDot() {
@@ -2706,6 +2806,7 @@ function bpEnsureRepoDot() {
     style.id = "bp-repo-dot-style";
     style.textContent = `
       #github-btn { position: relative; }
+      #welcome-cloud .bp-repo-dot { position: static; flex: none; box-shadow: none; margin-left: 2px; }
       .bp-repo-dot {
         position: absolute; top: 2px; right: 2px;
         width: 7px; height: 7px; border-radius: 50%;
@@ -2722,6 +2823,8 @@ function bpEnsureRepoDot() {
   bpRepoDot = document.createElement("span");
   bpRepoDot.className = "bp-repo-dot none";
   (bpGhBtn || bpGdBtn).appendChild(bpRepoDot);
+  let wl = document.getElementById("welcome-cloud");       // el mismo punto de estado, junto al texto de la pantalla de inicio
+  if (wl && !wl.querySelector(".bp-repo-dot")) { let d = document.createElement("span"); d.className = "bp-repo-dot none"; wl.appendChild(d); }
   return bpRepoDot;
 }
 
@@ -2754,6 +2857,9 @@ function bpUpdateRepoIndicator(forcedState, forcedTitle) {
     } else if (wr && wr.handle) {
       state = "local";
       title = `Carpeta local abierta: "${wr.name}" (sin sincronizar con Drive)`;
+    } else if (bpOdExpired && bpCloudService() === "od") {
+      state = "warn";
+      title = "OneDrive: sesi\u00F3n caducada \u2014 pulsa para volver a conectar";
     } else if (bpGdUrl) {
       state = "warn";
       title = `${bpGdN()}: credenciales guardadas, pero sin conectar`;
@@ -2763,7 +2869,7 @@ function bpUpdateRepoIndicator(forcedState, forcedTitle) {
     }
   }
   dot.className = "bp-repo-dot " + state;
-  (bpGhBtn || bpGdBtn).title = title + " \u2014 clic para abrir o conectar un repositorio de GitHub";
+  bpCloudRender(state, title);
 }
 bpUpdateRepoIndicator();
 
@@ -3034,7 +3140,7 @@ function bpGhTogglePopup() {
   bpGhRefreshPopup();
 }
 
-if (bpGhBtn && bpGhBtn.id === "github-btn") bpGhBtn.addEventListener("click", bpGhTogglePopup);
+if (bpGhBtn && bpGhBtn.id === "github-btn") bpGhBtn.addEventListener("click", () => bpCloudTogglePopup());
 document.addEventListener("click", o => {
   if (bpGhPopup.style.display === "block" && !bpGhPopup.contains(o.target) && !(bpGhBtn && bpGhBtn.contains(o.target))) {
     bpGhPopup.style.display = "none";
@@ -3768,7 +3874,7 @@ function bpHelpHTML() {
       [c + "+O", "Buscar archivo por nombre"], ["Alt+O / " + c + "+Shift+O", "Abrir archivo del ordenador"],
       [c + "+P / F9 / " + c + "+Shift+F", "Mostrar u ocultar el explorador"], ["Alt+H", "Abrir el archivo \u00ABhome\u00BB"],
       [c + "+W / " + c + "+Shift+X", "Cerrar pesta\u00F1a"], [c + "+T / " + c + "+Shift+M", "Esquema del documento"],
-      ["Alt+R", "Panel de GitHub"], ["F4", "Abrir el enlace bajo el cursor"]]) +
+      ["Alt+R", "Panel de GitHub (men\u00FA SINC: tambi\u00E9n Drive y OneDrive)"], ["F4", "Abrir el enlace bajo el cursor"]]) +
     sec("Pesta\u00F1as e historial", [
       ["Alt+PgUp / Alt+PgDn", "Pesta\u00F1a anterior / siguiente"], ["Alt+\u2190 / Alt+\u2192", "Lo mismo (no en macOS)"],
       ["Alt+1 \u2026 Alt+8 / Alt+9", "Ir a esa pesta\u00F1a / a la \u00FAltima"], ["Alt+May\u00FAs+\u2190 / \u2192", "Atr\u00E1s / adelante en el historial"],
@@ -4558,7 +4664,7 @@ function bpSelectAll() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Men\u00FAs: Archivo \u00B7 Editar \u00B7 Ver \u00B7 Ir \u00B7 GIT \u00B7 EU/ES \u00B7 Ayuda             */
+/* Men\u00FAs: Archivo \u00B7 Editar \u00B7 Ver \u00B7 Ir \u00B7 SINC \u00B7 EU/ES \u00B7 Ayuda             */
 /* ------------------------------------------------------------------ */
 // Cada entrada: [etiqueta (o funci\u00F3n), atajo, acci\u00F3n, {chk: funci\u00F3n}] o "-".
 // Las acciones llaman a las mismas funciones que los botones y atajos.
@@ -4637,10 +4743,10 @@ const BP_MENUS = {
     ["Unir l\u00EDneas", "Ctrl+J", () => bpJoinLines()],
     ["Comandos\u2026", "Ctrl+Shift+P", bpMonacoAction("editor.action.quickCommand")]
   ],
-  git: [
-    ["Abrir repositorio de GitHub\u2026", "Alt+R", () => bpGhTogglePopup()],
-    ["Abrir carpeta de Google Drive\u2026", "", () => bpGdTogglePopup()],
-    ["Abrir carpeta de OneDrive\u2026", "", () => bpOdTogglePopup()],
+  sinc: [
+    ["Abrir repositorio de GitHub\u2026", "Alt+R", () => bpCloudTogglePopup("gh"), { chk: () => !!(wr && wr.handle && wr.handle.__gh) }],
+    ["Abrir carpeta de Google Drive\u2026", "", () => bpCloudTogglePopup("gd"), { chk: () => !!(wr && wr.handle && wr.handle.__gd && wr.handle.prov !== "od") }],
+    ["Abrir carpeta de OneDrive\u2026", "", () => bpCloudTogglePopup("od"), { chk: () => !!(wr && wr.handle && wr.handle.__gd && wr.handle.prov === "od") }],
     ["Historial del archivo\u2026", "", () => bpSyncShowHistory()],
     ["Actualizar repositorio / carpeta", "", () => bpRefreshExplorerRoot()],
     ["Olvidar credenciales de GitHub", "", () => bpGhForgetBtn.click()],
@@ -4897,7 +5003,7 @@ async function bpClipboard(op) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Pantalla de inicio (sin archivos abiertos): Archivo \u00B7 Home \u00B7 Drive \u00B7 Salir */
+/* Pantalla de inicio (sin archivos abiertos): Archivo \u00B7 Home \u00B7 nube (GitHub / Drive / OneDrive) \u00B7 Salir */
 /* ------------------------------------------------------------------ */
 function bpQuit() {
   if (ta.some(t => t.dirty) && !confirm("Hay cambios sin guardar. \u00BFSalir de todos modos?")) return;
@@ -4907,7 +5013,7 @@ function bpQuit() {
 // stopPropagation: los paneles se cierran al hacer clic \u00ABfuera\u00BB de su botón de la barra;
 // sin esto, el clic que los abre desde aquí los cerraría en el mismo instante.
 for (const [id, fn] of [["welcome-search", bpToggleFileSearchPopup], ["welcome-home", bpOpenHomeFile],
-                        ["welcome-github", bpGhQuickConnect], ["welcome-quit", bpQuit]]) {
+                        ["welcome-cloud", bpCloudQuickConnect], ["welcome-quit", bpQuit]]) {
   document.getElementById(id)?.addEventListener("click", ev => { ev.stopPropagation(); fn(); });
 }
 

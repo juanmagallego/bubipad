@@ -1201,7 +1201,7 @@ button.mode-chip.preview {
 }
 
 /* ---------------------------------------------------------------------- */
-/* Barra de menús (Archivo, Editar, Ver, Ir, GIT, EU/ES, Ayuda)            */
+/* Barra de menús (Archivo, Editar, Ver, Ir, SINC, EU/ES, Ayuda)            */
 /* ---------------------------------------------------------------------- */
 
 #menubar {
@@ -1575,7 +1575,7 @@ html[data-theme="light"] {
   border-color: var(--accent);
 }
 
-/* GIT: historial y conflictos con los commits de GitHub */
+/* SINC: historial y conflictos con los commits de GitHub */
 #sync-panel {
   display: none;
   position: fixed;
@@ -1655,7 +1655,7 @@ html[data-theme="light"] {
   opacity: 1;
 }
 
-/* OneDrive (mismo aspecto que el panel de Drive; se abre desde el menú GIT) */
+/* OneDrive (mismo aspecto que el panel de Drive; se abre desde el menú SINC o el botón de nube) */
 #onedrive-popup {
   display: none;
   position: fixed;
@@ -1687,3 +1687,26 @@ html[data-theme="light"] {
   margin-bottom: 8px;
 }
 #onedrive-forget-btn { display: none; }
+
+/* Botón de nube de la barra y de la pantalla de inicio: el icono cambia según el servicio (GitHub / Drive / OneDrive) */
+.cloud-ico,
+.welcome-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Botón del explorador de archivos: resaltado cuando el explorador está visible */
+#explorer-btn.active {
+  background: var(--accent);
+  border-color: var(--accent-hover);
+  color: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .welcome-ico svg {
+    width: 20px;
+    height: 20px;
+  }
+}
