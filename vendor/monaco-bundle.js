@@ -3684,9 +3684,16 @@ function bpCloseOpenPopups() {
   return closed;
 }
 
+// Elemento que recibe el teclado en Mónaco: el textarea (.inputarea) o, en navegadores con EditContext
+// (Chrome/Edge), el div .native-edit-context / su textarea .ime-text-area.
+function bpIsMonacoInput(t) {
+  const c = t && t.classList;
+  return !!(c && (c.contains("inputarea") || c.contains("native-edit-context") || c.contains("ime-text-area")));
+}
+
 // Foco en el editor de verdad (Monaco o texto plano), no en un campo suelto como el cuadro de buscar
 function bpInRealEditor(t) {
-  return !!(t && (t.id === "text-view" || (t.classList && t.classList.contains("inputarea"))));
+  return !!(t && (t.id === "text-view" || bpIsMonacoInput(t)));
 }
 
 // Amplia la selecci\u00F3n una palabra hacia la izquierda (-1) o la derecha (+1)
@@ -3763,7 +3770,7 @@ function bpKeyHandler(e) {
   // TAB justo despu\u00E9s de una palabra: lista con las palabras del documento que empiezan igual.
   // Sin coincidencias, TAB hace lo de siempre (sangrar).
   if (key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && lp === "edit" &&
-      e.target && e.target.classList && e.target.classList.contains("inputarea")) {
+      bpIsMonacoInput(e.target)) {
     if (bpTabComplete()) { e.preventDefault(); e.stopPropagation(); return; }
   }
 
@@ -3777,7 +3784,7 @@ function bpKeyHandler(e) {
     // Sin nada abierto: Esc va al primer men\u00FA (Archivo), como en la versi\u00F3n de terminal.
     // No se toca si Esc le corresponde a un widget de M\u00F3naco (buscar, sugerencias, paleta) o a un campo de texto ajeno al editor.
     const t = e.target;
-    if (t && t.closest && (t.closest(".quick-input-widget") || (t.closest(".monaco-editor") && !t.classList.contains("inputarea")))) return;
+    if (t && t.closest && (t.closest(".quick-input-widget") || (t.closest(".monaco-editor") && !bpIsMonacoInput(t)))) return;
     if (bpIsEditableTarget(t) && !bpInEditorTarget(t)) return;
     if (document.querySelector(".monaco-editor .find-widget.visible, .monaco-editor .suggest-widget.visible, .monaco-editor .parameter-hints-widget.visible, .monaco-editor .monaco-hover:not(.hidden):not([style*='display: none'])")) return;
     e.preventDefault(); e.stopPropagation();
