@@ -2516,8 +2516,9 @@ async function bpGhQuickConnect() {
   }
 }
 
-// Ya no hay botón de GitHub en la barra: su panel se abre desde el menú GIT y se coloca bajo ese menú
-let bpGhBtn = document.querySelector('.menu-title[data-menu="git"]') || document.getElementById("drive-btn");
+// Icono de GitHub junto al botón de guardar: abre el panel de GitHub y lleva el punto de estado (verde/ámbar/rojo).
+// Si faltara en el HTML, el panel se coloca bajo el título del menú GIT.
+let bpGhBtn = document.getElementById("github-btn") || document.querySelector('.menu-title[data-menu="git"]');
 let bpGhPopup = document.getElementById("github-popup");
 let bpGhStatusEl = document.getElementById("github-status-text");
 let bpGhTokenInput = document.getElementById("github-token-input");
@@ -2532,9 +2533,9 @@ function bpEnsureRepoDot() {
     let style = document.createElement("style");
     style.id = "bp-repo-dot-style";
     style.textContent = `
-      .menu-title[data-menu="git"] { position: relative; }
+      #github-btn { position: relative; }
       .bp-repo-dot {
-        position: absolute; top: 4px; right: 2px;
+        position: absolute; top: 2px; right: 2px;
         width: 7px; height: 7px; border-radius: 50%;
         box-shadow: 0 0 0 1.5px rgba(0,0,0,0.55);
         pointer-events: none; transition: background-color .15s ease;
@@ -2590,7 +2591,7 @@ function bpUpdateRepoIndicator(forcedState, forcedTitle) {
     }
   }
   dot.className = "bp-repo-dot " + state;
-  (bpGhBtn || bpGdBtn).title = "GIT: " + title;
+  (bpGhBtn || bpGdBtn).title = title + " \u2014 clic para abrir o conectar un repositorio de GitHub";
 }
 bpUpdateRepoIndicator();
 
@@ -2861,8 +2862,9 @@ function bpGhTogglePopup() {
   bpGhRefreshPopup();
 }
 
+if (bpGhBtn && bpGhBtn.id === "github-btn") bpGhBtn.addEventListener("click", bpGhTogglePopup);
 document.addEventListener("click", o => {
-  if (bpGhPopup.style.display === "block" && !bpGhPopup.contains(o.target)) {
+  if (bpGhPopup.style.display === "block" && !bpGhPopup.contains(o.target) && !(bpGhBtn && bpGhBtn.contains(o.target))) {
     bpGhPopup.style.display = "none";
   }
 });

@@ -1599,12 +1599,15 @@ html[data-theme="light"] {
 #sync-panel .sp-note { margin: 6px 0; opacity: 0.85; line-height: 1.4; }
 #sync-panel .sp-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 #sync-panel .sp-btn {
-  background: var(--btn-bg); color: var(--text-fg); border: 1px solid var(--btn-border);
-  border-radius: 4px; padding: 5px 10px; font: inherit; cursor: pointer;
+  width: auto; height: auto; min-height: 28px; white-space: nowrap;
+  background: var(--btn-bg); color: var(--btn-fg); border: 1px solid var(--btn-border);
+  border-radius: 4px; padding: 5px 12px; font: inherit; cursor: pointer;
 }
 #sync-panel .sp-btn:hover { border-color: var(--accent); }
 #sync-panel .sp-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-#sync-panel .sp-x { padding: 2px 8px; }
+#sync-panel .sp-btn:hover { background: var(--btn-bg-hover); }
+#sync-panel .sp-primary:hover { background: var(--accent); filter: brightness(1.1); }
+#sync-panel .sp-x { width: 28px; height: 28px; min-height: 0; padding: 0; }
 #sync-panel .sp-row { border-top: 1px solid var(--border); }
 #sync-panel .sp-rowhead { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 6px 2px; cursor: pointer; }
 #sync-panel .sp-rowhead:hover { background: rgba(127, 127, 127, 0.12); }
