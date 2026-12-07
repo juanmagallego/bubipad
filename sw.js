@@ -45,7 +45,10 @@ const APP_SHELL = [
   "./icons/icon192.png",
   "./icons/icon512.png",
   "./dic/index.json",
-  // Los diccionarios (5,7 MB) ya no se precargan al instalar: se guardan en caché la primera vez que se usan.
+  "./dic/es_ES.aff",
+  "./dic/es_ES.dic",
+  "./dic/eu_ES.aff",
+  "./dic/eu_ES.dic",
 ];
 
 self.addEventListener("install", (event) => {

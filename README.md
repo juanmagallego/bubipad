@@ -1,14 +1,14 @@
 ## Atajos de teclado
 
-Los atajos son los mismos que en la versión de terminal de BubiPad, salvo los que el navegador reserva para sí. `Ctrl` equivale a `Cmd` en macOS. La pantalla de ayuda (botón `?`, o `Ctrl+.` y luego `?`) los lista todos.
+Los atajos son los mismos que en la versión de terminal de BubiPad, salvo los que el navegador reserva para sí. `Ctrl` equivale a `Cmd` en macOS. La pantalla de ayuda (botón `?`, o `Ctrl+Intro` y luego `?`) los lista todos.
 
 En macOS no se capturan las combinaciones `Alt`+letra (con Opción el teclado escribe otros caracteres): ahí valen la tecla líder y el resto de atajos.
 
 ### Archivos y navegación
 
 - Nueva nota: ya no se crea desde la web (solo desde la versión de terminal)
-- `Ctrl+.` `y` — Exportar copia: guarda una copia en otro sitio **sin cambiar el destino** del archivo (un archivo de GitHub sigue guardándose en GitHub). Sin File System Access API (Safari/iPad) se descarga el archivo
-- `Ctrl+.` `9` — Exportar a PDF (Archivo > Exportar a PDF…): abre el diálogo de impresión del navegador; elige «Guardar como PDF» y la carpeta. El PDF sale de la vista previa (texto real, seleccionable) y usa el nombre de la nota
+- `Ctrl+Intro` `y` — Exportar copia: guarda una copia en otro sitio **sin cambiar el destino** del archivo (un archivo de GitHub sigue guardándose en GitHub). Sin File System Access API (Safari/iPad) se descarga el archivo
+- `Ctrl+Intro` `9` — Exportar a PDF (Archivo > Exportar a PDF…): abre el diálogo de impresión del navegador; elige «Guardar como PDF» y la carpeta. El PDF sale de la vista previa (texto real, seleccionable) y usa el nombre de la nota
 - `Ctrl+S` — Guardar · `Ctrl+Shift+S` — Guardar como
 - Clic en la pestaña activa cuando tiene cambios sin guardar (punto rojo) — Guardar (igual que `Ctrl+S`; en una pestaña inactiva el clic solo cambia de pestaña)
   - Mientras guarda, la pestaña cambia de color (según el tema) y el punto se pone ámbar y parpadea; al terminar vuelve a lo normal con el punto verde. Se ve durante un mínimo de ~0,7 s aunque el guardado local sea instantáneo. Lo mismo ocurre con `Ctrl+S` y «Guardar como»
@@ -19,7 +19,7 @@ En macOS no se capturan las combinaciones `Alt`+letra (con Opción el teclado es
 - `Ctrl+W` / `Ctrl+Shift+X` — Cerrar la pestaña actual
 - `Ctrl+T` / `Ctrl+Shift+M` — Esquema del documento (en vista previa salta al título sin cambiar de modo)
 - `Alt+R` — Panel de GitHub
-- `Alt+M` o `F10` — Abre el menú (Archivo) o lo cierra si ya está abierto (`Alt+M` no funciona en macOS, como el resto de atajos `Alt`). Alternativa a `Esc` en Android, donde `Esc` hace de «Atrás» y cierra la app. También `Ctrl+.` y luego `Espacio` (o `Intro`).
+- `Alt+M` o `F10` — Abre el menú (Archivo) o lo cierra si ya está abierto (`Alt+M` no funciona en macOS, como el resto de atajos `Alt`). Alternativa a `Esc` en Android, donde `Esc` hace de «Atrás» y cierra la app. También `Ctrl+Intro` y luego `Espacio` (o `Intro`).
 - `Esc` — Cierra la ventana o el menú abiertos; si no hay ninguno, abre el primer menú (Archivo). Con un menú abierto: `←`/`→` cambian de menú, `↑`/`↓` (o `Inicio`/`Fin`) se mueven por las opciones, una letra salta a la opción que empieza por ella, `Intro` la ejecuta y `Esc` sale devolviendo el foco al editor. En el editor, `Esc` sigue siendo de Mónaco mientras haya abierto el buscador, las sugerencias o la paleta de comandos
 - Esquema (`Ctrl+T`): el foco queda en el primer título; `↑`/`↓`, `Inicio`/`Fin` para moverse e `Intro` para saltar
 - `F4` — Abrir el enlace bajo el cursor
@@ -39,7 +39,7 @@ Al cambiar entre Mónaco, texto plano y vista previa (y entre pestañas), el cur
 ### Vista
 
 - `Ctrl+E` — Alternar vista previa ↔ Mónaco (el botón del toolbar, el chip ■/□ y el menú Ver hacen lo mismo; el texto plano sigue en Ver y `Ctrl+R t`). También con el chip ■/□ de la barra de estado (■ amarillo = vista previa, □ = edición) y con los iconos del editor y del ojo de la barra de herramientas cuando ya están activos
-- `Ctrl+.` y luego `l` — Tema claro/oscuro
+- `Ctrl+Intro` y luego `l` — Tema claro/oscuro
 - `Alt+=` / `Alt+−` — Aumentar / reducir el zoom (también `Ctrl+Shift+G` para aumentar)
 - `e` en la vista previa — Editar
 
@@ -49,7 +49,7 @@ Al cambiar entre Mónaco, texto plano y vista previa (y entre pestañas), el cur
 - `:` — Selector de emojis (ya no tiene atajo `Alt+E`)
 - `Alt+E` / `Alt+C` — Corrector en euskera / en español (también `Ctrl+R e` / `Ctrl+R c`)
 - `Ctrl+U` — minúsculas → MAYÚSCULAS → Título → minúsculas (sobre la selección o la palabra bajo el cursor)
-- `Ctrl+Shift+8` (o `Ctrl+.` `n`) — Poner o quitar viñetas/lista en todas las líneas seleccionadas: si todas ya son viñeta (`- `, `* `, `+ `, `- [ ] `) o lista numerada (`1. `), se quitan; si no, se añade `- ` a las que no la tienen (sin tocar las líneas vacías). Está también en Editar
+- `Ctrl+Shift+8` (o `Ctrl+Intro` `n`) — Poner o quitar viñetas/lista en todas las líneas seleccionadas: si todas ya son viñeta (`- `, `* `, `+ `, `- [ ] `) o lista numerada (`1. `), se quitan; si no, se añade `- ` a las que no la tienen (sin tocar las líneas vacías). Está también en Editar
 - `Ctrl+J` — Unir líneas · `Ctrl+D` / `Ctrl+Shift+K` — Eliminar línea · `Ctrl+L` — Seleccionar línea
 - `Ctrl+↑` / `Ctrl+↓` — Inicio / final del archivo (en macOS, `Cmd+↑/↓`)
 - `Ctrl+Shift+←` / `Ctrl+Shift+→` — Seleccionar palabra a palabra (no cambia de pestaña ni salta de párrafo; en macOS también con `Ctrl`, no con `Cmd`)
@@ -62,13 +62,13 @@ Al cambiar entre Mónaco, texto plano y vista previa (y entre pestañas), el cur
 ### Corrector ortográfico
 
 - `Alt+L` (o `F6`) — Idioma: español → euskera → ninguno. La app arranca sin corrector y el idioma elegido se mantiene durante la sesión
-- `Ctrl+.` y luego `z` — Activar/desactivar el corrector
+- `Ctrl+Intro` y luego `z` — Activar/desactivar el corrector
 - `F7` / `Shift+F7` — Error siguiente / anterior
 - `F8` o `Alt+Intro` — Sugerencias para el error bajo el cursor, con opciones para añadir la palabra al diccionario (se guarda en el navegador) o ignorarla en la sesión
 
-### Tecla líder: `Ctrl+.` (o `Cmd+.`, o `F2`), luego una letra
+### Tecla líder: `Ctrl+Intro` (o `Cmd+Intro`, `F2` o `Ctrl+Intro`), luego una letra
 
-La líder es la misma en todos los sistemas y vale con `Ctrl` o con `Cmd`. En iPad/iPhone `Cmd+R` lo reserva el sistema (recarga la página y cierra la app instalada) y la página no puede evitarlo, por eso ya no es la líder allí; en ordenador `Ctrl+.` / `Cmd+R` siguen funcionando como alias.
+La líder es la misma en todos los sistemas y vale con `Ctrl` o con `Cmd`. En iPad/iPhone `Cmd+R` lo reserva el sistema (recarga la página y cierra la app instalada) y `Cmd+.` hace de `Esc`, por eso la líder es `Ctrl/Cmd+Intro` (en Mónaco tapa «insertar línea debajo»); en ordenador `Ctrl+Intro` / `Cmd+R` siguen funcionando como alias.
 
 Al pulsarla aparece un aviso en la barra de estado esperando la siguiente tecla (4 segundos de margen, o `Escape` para cancelar):
 
@@ -79,20 +79,20 @@ Al pulsarla aparece un aviso en la barra de estado esperando la siguiente tecla 
 - `e` corrector en euskera · `c` corrector en español (fijan el idioma; para quitarlo, `Alt+L` o `z`)
 - `d` eliminar línea · `j` unir líneas · `w` minúsculas/MAYÚSCULAS/Título (la paleta de comandos sigue en `F1` / `Ctrl+Shift+P`)
 - `l` tema · `i` idioma del corrector · `z` corrector sí/no · `+` / `-` zoom
-- `↑` / `↓` mover línea · `1` / `2` duplicar línea arriba / abajo (alternativa a `Alt`, que da problemas en iPad)
-- `Shift+↑` / `Shift+↓` (o `Inicio` / `Fin`) seleccionar desde el cursor hasta el inicio / el final del archivo (menú Ir › «Seleccionar hasta inicio / final»)
+- `↑` / `↓` mover línea · `Shift+↑` / `Shift+↓` duplicar línea arriba / abajo (alternativa a `Alt`, que da problemas en iPad)
+- `<` / `>` (o `Inicio` / `Fin`) seleccionar desde el cursor hasta el inicio / el final del archivo (menú Ir › «Seleccionar hasta inicio / final»)
 - `Espacio` o `Intro` abren el menú (Archivo) · `←` / `→` historial · `Tab` / `Shift+Tab` pestaña siguiente / anterior · `?` ayuda
 
 ### Cambios respecto a versiones anteriores
 
-Para coincidir con la versión de terminal: `Ctrl+O` ahora busca archivo (antes abría carpeta; ahora es `Ctrl+.` `o`), `Ctrl+P` alterna el explorador (antes buscaba archivo), `Alt+H` abre «home» (antes `Ctrl+H`, que vuelve a ser «reemplazar» de Monaco), `Ctrl+D` elimina la línea (antes añadía la siguiente coincidencia a la selección; sigue disponible desde la paleta de comandos), `Ctrl+U` cicla mayúsculas/minúsculas/Título y `Ctrl+Shift+P` abre la paleta de comandos (antes reducía el tamaño de letra: ahora `Alt+−`).
+Para coincidir con la versión de terminal: `Ctrl+O` ahora busca archivo (antes abría carpeta; ahora es `Ctrl+Intro` `o`), `Ctrl+P` alterna el explorador (antes buscaba archivo), `Alt+H` abre «home» (antes `Ctrl+H`, que vuelve a ser «reemplazar» de Monaco), `Ctrl+D` elimina la línea (antes añadía la siguiente coincidencia a la selección; sigue disponible desde la paleta de comandos), `Ctrl+U` cicla mayúsculas/minúsculas/Título y `Ctrl+Shift+P` abre la paleta de comandos (antes reducía el tamaño de letra: ahora `Alt+−`).
 
 ### Notas sobre atajos reservados por el navegador
 
 Algunas combinaciones (`Ctrl+N`, `Ctrl+O`, `Ctrl+P`, `Ctrl+W`, `Ctrl+T`, `Ctrl+Tab`, `Ctrl+H`...) coinciden con atajos que los navegadores reservan para sí mismos. En una pestaña normal pueden no llegar nunca a la aplicación. Dos formas de evitarlo:
 
 - Instalar BubiPad como aplicación web (sin barra de navegador ni pestañas), donde estas combinaciones quedan libres.
-- Usar siempre la tecla líder (`Ctrl+.` o `F2`), que no coincide con ningún atajo reservado conocido y ofrece una alternativa fiable para prácticamente todas las acciones.
+- Usar siempre la tecla líder (`Ctrl+Intro` o `F2`), que no coincide con ningún atajo reservado conocido y ofrece una alternativa fiable para prácticamente todas las acciones.
 
 
 
