@@ -1,4 +1,4 @@
-const CACHE_NAME = "bubipad-shell-v40";
+const CACHE_NAME = "bubipad-shell-v41";
 
 // Recursos grandes y estables: se sirven desde caché (rápido) y se
 // actualizan en segundo plano. Todo lo demás (el código de la app) se
@@ -45,10 +45,7 @@ const APP_SHELL = [
   "./icons/icon192.png",
   "./icons/icon512.png",
   "./dic/index.json",
-  "./dic/es_ES.aff",
-  "./dic/es_ES.dic",
-  "./dic/eu_ES.aff",
-  "./dic/eu_ES.dic",
+  // Los diccionarios (5,7 MB) ya no se precargan al instalar: se guardan en caché la primera vez que se usan.
 ];
 
 self.addEventListener("install", (event) => {

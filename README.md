@@ -7,8 +7,8 @@ En macOS no se capturan las combinaciones `Alt`+letra (con Opción el teclado es
 ### Archivos y navegación
 
 - Nueva nota: ya no se crea desde la web (solo desde la versión de terminal)
-- `Ctrl+R` `y` — Exportar copia: guarda una copia en otro sitio **sin cambiar el destino** del archivo (un archivo de GitHub sigue guardándose en GitHub). Sin File System Access API (Safari/iPad) se descarga el archivo
-- `Ctrl+R` `9` — Exportar a PDF (Archivo > Exportar a PDF…): abre el diálogo de impresión del navegador; elige «Guardar como PDF» y la carpeta. El PDF sale de la vista previa (texto real, seleccionable) y usa el nombre de la nota
+- `Ctrl+.` `y` — Exportar copia: guarda una copia en otro sitio **sin cambiar el destino** del archivo (un archivo de GitHub sigue guardándose en GitHub). Sin File System Access API (Safari/iPad) se descarga el archivo
+- `Ctrl+.` `9` — Exportar a PDF (Archivo > Exportar a PDF…): abre el diálogo de impresión del navegador; elige «Guardar como PDF» y la carpeta. El PDF sale de la vista previa (texto real, seleccionable) y usa el nombre de la nota
 - `Ctrl+S` — Guardar · `Ctrl+Shift+S` — Guardar como
 - Clic en la pestaña activa cuando tiene cambios sin guardar (punto rojo) — Guardar (igual que `Ctrl+S`; en una pestaña inactiva el clic solo cambia de pestaña)
   - Mientras guarda, la pestaña cambia de color (según el tema) y el punto se pone ámbar y parpadea; al terminar vuelve a lo normal con el punto verde. Se ve durante un mínimo de ~0,7 s aunque el guardado local sea instantáneo. Lo mismo ocurre con `Ctrl+S` y «Guardar como»
@@ -19,7 +19,7 @@ En macOS no se capturan las combinaciones `Alt`+letra (con Opción el teclado es
 - `Ctrl+W` / `Ctrl+Shift+X` — Cerrar la pestaña actual
 - `Ctrl+T` / `Ctrl+Shift+M` — Esquema del documento (en vista previa salta al título sin cambiar de modo)
 - `Alt+R` — Panel de GitHub
-- `Alt+M` o `F10` — Abre el menú (Archivo) o lo cierra si ya está abierto (`Alt+M` no funciona en macOS, como el resto de atajos `Alt`). Alternativa a `Esc` en Android, donde `Esc` hace de «Atrás» y cierra la app. También `Ctrl+R` y luego `Espacio` (o `Intro`).
+- `Alt+M` o `F10` — Abre el menú (Archivo) o lo cierra si ya está abierto (`Alt+M` no funciona en macOS, como el resto de atajos `Alt`). Alternativa a `Esc` en Android, donde `Esc` hace de «Atrás» y cierra la app. También `Ctrl+.` y luego `Espacio` (o `Intro`).
 - `Esc` — Cierra la ventana o el menú abiertos; si no hay ninguno, abre el primer menú (Archivo). Con un menú abierto: `←`/`→` cambian de menú, `↑`/`↓` (o `Inicio`/`Fin`) se mueven por las opciones, una letra salta a la opción que empieza por ella, `Intro` la ejecuta y `Esc` sale devolviendo el foco al editor. En el editor, `Esc` sigue siendo de Mónaco mientras haya abierto el buscador, las sugerencias o la paleta de comandos
 - Esquema (`Ctrl+T`): el foco queda en el primer título; `↑`/`↓`, `Inicio`/`Fin` para moverse e `Intro` para saltar
 - `F4` — Abrir el enlace bajo el cursor
@@ -39,7 +39,7 @@ Al cambiar entre Mónaco, texto plano y vista previa (y entre pestañas), el cur
 ### Vista
 
 - `Ctrl+E` — Alternar vista previa ↔ Mónaco (el botón del toolbar, el chip ■/□ y el menú Ver hacen lo mismo; el texto plano sigue en Ver y `Ctrl+R t`). También con el chip ■/□ de la barra de estado (■ amarillo = vista previa, □ = edición) y con los iconos del editor y del ojo de la barra de herramientas cuando ya están activos
-- `Ctrl+R` y luego `l` — Tema claro/oscuro
+- `Ctrl+.` y luego `l` — Tema claro/oscuro
 - `Alt+=` / `Alt+−` — Aumentar / reducir el zoom (también `Ctrl+Shift+G` para aumentar)
 - `e` en la vista previa — Editar
 
@@ -49,7 +49,7 @@ Al cambiar entre Mónaco, texto plano y vista previa (y entre pestañas), el cur
 - `:` — Selector de emojis (ya no tiene atajo `Alt+E`)
 - `Alt+E` / `Alt+C` — Corrector en euskera / en español (también `Ctrl+R e` / `Ctrl+R c`)
 - `Ctrl+U` — minúsculas → MAYÚSCULAS → Título → minúsculas (sobre la selección o la palabra bajo el cursor)
-- `Ctrl+Shift+8` (o `Ctrl+R` `n`) — Poner o quitar viñetas/lista en todas las líneas seleccionadas: si todas ya son viñeta (`- `, `* `, `+ `, `- [ ] `) o lista numerada (`1. `), se quitan; si no, se añade `- ` a las que no la tienen (sin tocar las líneas vacías). Está también en Editar
+- `Ctrl+Shift+8` (o `Ctrl+.` `n`) — Poner o quitar viñetas/lista en todas las líneas seleccionadas: si todas ya son viñeta (`- `, `* `, `+ `, `- [ ] `) o lista numerada (`1. `), se quitan; si no, se añade `- ` a las que no la tienen (sin tocar las líneas vacías). Está también en Editar
 - `Ctrl+J` — Unir líneas · `Ctrl+D` / `Ctrl+Shift+K` — Eliminar línea · `Ctrl+L` — Seleccionar línea
 - `Ctrl+↑` / `Ctrl+↓` — Inicio / final del archivo (en macOS, `Cmd+↑/↓`)
 - `Ctrl+Shift+←` / `Ctrl+Shift+→` — Seleccionar palabra a palabra (no cambia de pestaña ni salta de párrafo; en macOS también con `Ctrl`, no con `Cmd`)
@@ -62,11 +62,13 @@ Al cambiar entre Mónaco, texto plano y vista previa (y entre pestañas), el cur
 ### Corrector ortográfico
 
 - `Alt+L` (o `F6`) — Idioma: español → euskera → ninguno. La app arranca sin corrector y el idioma elegido se mantiene durante la sesión
-- `Ctrl+R` y luego `z` — Activar/desactivar el corrector
+- `Ctrl+.` y luego `z` — Activar/desactivar el corrector
 - `F7` / `Shift+F7` — Error siguiente / anterior
 - `F8` o `Alt+Intro` — Sugerencias para el error bajo el cursor, con opciones para añadir la palabra al diccionario (se guarda en el navegador) o ignorarla en la sesión
 
-### Tecla líder: `Ctrl+R` (o `Ctrl+.`, o `F2`), luego una letra
+### Tecla líder: `Ctrl+.` (o `Cmd+.`, o `F2`), luego una letra
+
+La líder es la misma en todos los sistemas y vale con `Ctrl` o con `Cmd`. En iPad/iPhone `Cmd+R` lo reserva el sistema (recarga la página y cierra la app instalada) y la página no puede evitarlo, por eso ya no es la líder allí; en ordenador `Ctrl+.` / `Cmd+R` siguen funcionando como alias.
 
 Al pulsarla aparece un aviso en la barra de estado esperando la siguiente tecla (4 segundos de margen, o `Escape` para cancelar):
 
@@ -77,7 +79,9 @@ Al pulsarla aparece un aviso en la barra de estado esperando la siguiente tecla 
 - `e` corrector en euskera · `c` corrector en español (fijan el idioma; para quitarlo, `Alt+L` o `z`)
 - `d` eliminar línea · `j` unir líneas · `w` minúsculas/MAYÚSCULAS/Título (la paleta de comandos sigue en `F1` / `Ctrl+Shift+P`)
 - `l` tema · `i` idioma del corrector · `z` corrector sí/no · `+` / `-` zoom
-- `Espacio` o `Intro` abren el menú (Archivo) · `←` / `→` historial · `↑` / `↓` mover línea · `Tab` / `Shift+Tab` pestaña siguiente / anterior · `?` ayuda
+- `↑` / `↓` mover línea · `1` / `2` duplicar línea arriba / abajo (alternativa a `Alt`, que da problemas en iPad)
+- `Shift+↑` / `Shift+↓` (o `Inicio` / `Fin`) seleccionar desde el cursor hasta el inicio / el final del archivo (menú Ir › «Seleccionar hasta inicio / final»)
+- `Espacio` o `Intro` abren el menú (Archivo) · `←` / `→` historial · `Tab` / `Shift+Tab` pestaña siguiente / anterior · `?` ayuda
 
 ### Cambios respecto a versiones anteriores
 
@@ -108,21 +112,21 @@ En el panel de GitHub (icono del gato, `Alt+R`) basta con pegar el token y pulsa
 - Los enlaces `[[nota]]` y los enlaces relativos se resuelven dentro del repositorio del archivo abierto. No se puede crear archivos ni eliminar en la raíz `GH:`, ni eliminar un repositorio entero.
 - El token se guarda en el navegador. En un token «fine-grained», concede acceso solo a los repositorios que quieras ver.
 
-## SINC: historial de versiones y conflictos (commits de GitHub)
+## Sync: historial de versiones y conflictos (commits de GitHub)
 
 Cada guardado en GitHub es un commit, así que GitHub ya guarda todas las versiones de cada archivo. BubiPad lo aprovecha de tres formas:
 
 - **Fusión automática.** Si al guardar GitHub tiene una versión más nueva (editaste desde otro dispositivo), BubiPad trae esa versión y la de partida (la que tenía tu pestaña) y fusiona las tres por líneas. Si vuestros cambios no se pisan, se fusiona solo y se guarda con un commit «Fusión automática…»; no se pierde nada de ninguno.
 - **Conflicto real.** Si tocasteis las mismas líneas, el autoguardado de ese archivo se pausa y GitHub no se modifica. El aviso ⇅ de la pestaña abre un panel con las diferencias y las opciones: *Fusionar y guardar* (si se puede), *Guardar la mía*, *Usar la de GitHub* (Ctrl+Z recupera tu texto) o abrir el historial. Lo que no elijas sigue en el historial de commits.
-- **Historial del archivo** (SINC › «Historial del archivo…»): los últimos 30 commits del archivo abierto, con fecha, autor y mensaje. Al pulsar uno se ven las diferencias respecto a lo que tienes y se puede **Restaurar**: la versión se carga en el editor y se guarda como un commit nuevo (restaurar no reescribe nada).
+- **Historial del archivo** (Sync › «Historial del archivo…»): los últimos 30 commits del archivo abierto, con fecha, autor y mensaje. Al pulsar uno se ven las diferencias respecto a lo que tienes y se puede **Restaurar**: la versión se carga en el editor y se guarda como un commit nuevo (restaurar no reescribe nada).
 
 **Commits agrupados por inactividad.** Para que el historial no se llene de un commit cada 2 minutos, mientras sigues editando un archivo los autoguardados se agrupan en **un solo commit** (el de la primera vez que se guardó en esa tanda). La tanda se cierra tras **10 minutos sin guardar** ese archivo (`BP_GH_GROUP_IDLE_MS`), al guardar con un mensaje especial (fusión, restaurar, sobrescribir) o en cuanto alguien añade otro commit encima: nunca se toca un commit ajeno. Técnicamente, la punta de la rama se reescribe con un push forzado, así que **no funciona en ramas protegidas** que prohíban force-push; en ese caso, tras dos fallos, BubiPad vuelve a hacer un commit por guardado.
 
 Los mensajes de commit indican el dispositivo («Editar Nota.md desde BubiPad (iPad)») para saber desde dónde se hizo cada cambio. El historial solo existe para archivos de GitHub; Drive conserva su aviso ⇅ de siempre.
 
-## OneDrive (alternativa, desde el menú SINC)
+## OneDrive (alternativa, desde el menú Sync)
 
-OneDrive es otra opción de nube, igual que GitHub y Drive: **SINC › Abrir carpeta de OneDrive…** (o el botón de nube de la barra cuando OneDrive es el servicio activo). La app arranca con el **último servicio que usaste** (ver «Última nube usada»). Funciona como Drive (explorador, autoguardado, avisos de conflicto con el eTag, enlaces, wikilinks e imágenes), pero la app habla directamente con Microsoft Graph con inicio de sesión OAuth (código + PKCE); no hace falta servidor ni script. El código está en `onedrive.js`.
+OneDrive es otra opción de nube, igual que GitHub y Drive: **Sync › Abrir carpeta de OneDrive…** (o el botón de nube de la barra cuando OneDrive es el servicio activo). La app arranca con el **último servicio que usaste** (ver «Última nube usada»). Funciona como Drive (explorador, autoguardado, avisos de conflicto con el eTag, enlaces, wikilinks e imágenes), pero la app habla directamente con Microsoft Graph con inicio de sesión OAuth (código + PKCE); no hace falta servidor ni script. El código está en `onedrive.js`.
 
 **Registro en Azure (una vez):** Entra › Registros de aplicaciones › Nuevo registro, con cuentas «de cualquier directorio y cuentas Microsoft personales». Autenticación › plataforma **Aplicación de página única (SPA)** con la URI de redirección que muestra el panel de BubiPad (p. ej. `https://juanmagallego.github.io/bubipad/`, con la barra final). Permisos de Microsoft Graph delegados: `Files.ReadWrite` (más `offline_access`, `openid`, `profile`).
 
@@ -131,7 +135,7 @@ OneDrive es otra opción de nube, igual que GitHub y Drive: **SINC › Abrir car
 - **Sesión:** Microsoft limita a 24 h el token de las apps web. Pasado ese tiempo, o si falla, aviso en ámbar y basta con repetir «Conectar y abrir». Los cambios sin subir se conservan en el navegador.
 - **Arranque:** siempre vuelve GitHub (o Drive si no hay token de GitHub). OneDrive solo se abre solo al volver de la página de inicio de sesión. Una pestaña de OneDrive que quede abierta tras reiniciar solo se guarda cuando vuelvas a abrir OneDrive desde el menú (cada pestaña solo se guarda en su propio servicio).
 - Se listan `.md`, `.txt`, texto e imágenes; no los cuadernos de OneNote ni los accesos directos. Eliminar manda a la papelera de OneDrive.
-- **SINC › Olvidar credenciales de OneDrive** borra el ID y los tokens de este navegador.
+- **Sync › Olvidar credenciales de OneDrive** borra el ID y los tokens de este navegador.
 
 ## Google Drive: una carpeta con tu propio script (URL + clave)
 
@@ -142,7 +146,7 @@ Funciona igual que GitHub: pegas unas credenciales, se guardan en el navegador y
 1. En https://script.new pega `drive-bridge/Code.gs` y cambia `CLAVE` por una cadena larga y aleatoria. Opcional: pon en `CARPETA_RAIZ` el ID de la carpeta a la que quieres limitar BubiPad (vacío = todo «Mi unidad»).
 2. Ejecuta la función `autorizar` y concede el permiso de Drive (es tu script: «Configuración avanzada» → «Ir a…»).
 3. Implementar → Nueva implementación → **Aplicación web** → Ejecutar como: **Yo** · Acceso: **Cualquier usuario**. Copia la URL (`…/exec`).
-4. En BubiPad: menú **SINC › «Abrir carpeta de Google Drive…»** → pega URL y clave → «Conectar y abrir». El botón de nube de la barra abre el panel del servicio activo (GitHub, Drive u OneDrive); también está en SINC › «Abrir repositorio de GitHub…» (`Alt+R`).
+4. En BubiPad: menú **Sync › «Abrir carpeta de Google Drive…»** → pega URL y clave → «Conectar y abrir». El botón de nube de la barra abre el panel del servicio activo (GitHub, Drive u OneDrive); también está en Sync › «Abrir repositorio de GitHub…» (`Alt+R`).
 
 **Uso**
 
@@ -215,7 +219,7 @@ oculta automáticamente porque el navegador no soporta esa API.
 
 ## Menús y botones
 
-La barra superior tiene los menús **Archivo, Editar, Ver, Ir, SINC, EU/ES y Ayuda**; todas las funciones están en ellos. Debajo quedan solo los botones más habituales: mostrar/ocultar el explorador de archivos (resaltado cuando está visible; `Ctrl+P`), el **botón de nube** (su icono cambia según el servicio activo —GitHub, Drive u OneDrive— y su punto de color indica el estado: verde conectado, azul carpeta local, ámbar aviso o sesión caducada, rojo sin carpeta; la pantalla de inicio muestra el mismo botón con su punto y conecta con ese servicio), guardar, buscar archivo (icono de carpeta), mover línea (↑/↓), esquema del documento (icono de jerarquía), buscar, vista previa/edición, EU, ES y, al final, borrar línea. «Cerrar todas las pestañas» está en Archivo. El menú Ir ya no tiene «Atrás / Adelante en el historial» (los atajos siguen funcionando). Los archivos se abren en Mónaco; la vista previa y el texto plano se eligen desde Ver. Al abrir no se busca ningún archivo «home»: sin archivos abiertos se muestra el logotipo y cuatro enlaces (Archivo = buscar, Home = siempre en vista previa, GitHub y Salir). Desde la vista previa, los enlaces a otras notas las abren también en vista previa hasta que pases a edición (doble clic, menú Ver o chip ■/□). El menú Editar incluye Copiar, Cortar y Pegar; las operaciones con líneas están en Ir, tras «Ir a la línea». El corrector arranca desactivado; los botones ES y EU fijan cada idioma y el ciclo ES → EU → ninguno está en el menú EU/ES (y en `Alt+L`). Monaco no resalta corchetes, paréntesis ni otros elementos de código, y tampoco cierra solo corchetes, paréntesis, comillas ni otros pares.
+La barra superior tiene los menús **Archivo, Editar, Ver, Ir, Sync, EU/ES y Ayuda**; todas las funciones están en ellos. Debajo quedan solo los botones más habituales: mostrar/ocultar el explorador de archivos (resaltado cuando está visible; `Ctrl+P`), el **botón de nube** (su icono cambia según el servicio activo —GitHub, Drive u OneDrive— y su punto de color indica el estado: verde conectado, azul carpeta local, ámbar aviso o sesión caducada, rojo sin carpeta; la pantalla de inicio muestra el mismo botón con su punto y conecta con ese servicio), guardar, buscar archivo (icono de carpeta), mover línea (↑/↓), esquema del documento (icono de jerarquía), buscar, vista previa/edición, EU, ES y, al final, borrar línea. «Cerrar todas las pestañas» está en Archivo. El menú Ir ya no tiene «Atrás / Adelante en el historial» (los atajos siguen funcionando). Los archivos se abren en Mónaco; la vista previa y el texto plano se eligen desde Ver. Al abrir no se busca ningún archivo «home»: sin archivos abiertos se muestra el logotipo y cuatro enlaces (Archivo = buscar, Home = siempre en vista previa, GitHub y Salir). Desde la vista previa, los enlaces a otras notas las abren también en vista previa hasta que pases a edición (doble clic, menú Ver o chip ■/□). El menú Editar incluye Copiar, Cortar y Pegar; las operaciones con líneas están en Ir, tras «Ir a la línea». El corrector arranca desactivado; los botones ES y EU fijan cada idioma y el ciclo ES → EU → ninguno está en el menú EU/ES (y en `Alt+L`). Monaco no resalta corchetes, paréntesis ni otros elementos de código, y tampoco cierra solo corchetes, paréntesis, comillas ni otros pares.
 
 
 ## Autocorrección

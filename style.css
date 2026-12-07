@@ -1201,7 +1201,7 @@ button.mode-chip.preview {
 }
 
 /* ---------------------------------------------------------------------- */
-/* Barra de menús (Archivo, Editar, Ver, Ir, SINC, EU/ES, Ayuda)            */
+/* Barra de menús (Archivo, Editar, Ver, Ir, Sync, EU/ES, Ayuda)            */
 /* ---------------------------------------------------------------------- */
 
 #menubar {
@@ -1575,7 +1575,7 @@ html[data-theme="light"] {
   border-color: var(--accent);
 }
 
-/* SINC: historial y conflictos con los commits de GitHub */
+/* Sync: historial y conflictos con los commits de GitHub */
 #sync-panel {
   display: none;
   position: fixed;
@@ -1655,7 +1655,7 @@ html[data-theme="light"] {
   opacity: 1;
 }
 
-/* OneDrive (mismo aspecto que el panel de Drive; se abre desde el menú SINC o el botón de nube) */
+/* OneDrive (mismo aspecto que el panel de Drive; se abre desde el menú Sync o el botón de nube) */
 #onedrive-popup {
   display: none;
   position: fixed;
