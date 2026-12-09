@@ -13,6 +13,10 @@
  * Particularidades:
  *  - `rev` (el «sha» de Drive) es aquí el eTag del archivo; el guardado usa If-Match.
  *  - El árbol se lee por niveles con peticiones agrupadas ($batch, 20 carpetas por vez).
+ *  - Carpetas compartidas (accesos directos de OneDrive): un acceso directo es un elemento con
+ *    faceta `remoteItem` que apunta a otro drive. Para esos elementos (y todo lo que cuelga de
+ *    ellos) el id que ve la app es compuesto, «driveId|itemId», y las llamadas van a
+ *    /drives/{driveId}/items/{itemId}. Los elementos propios conservan su id simple.
  *  - Los tokens (acceso + renovación) se guardan en localStorage, igual que el token de
  *    GitHub y la clave de Drive. Microsoft limita a 24 h la vida del token de renovación
  *    en aplicaciones web (SPA): pasado ese tiempo hay que volver a iniciar sesión (la
@@ -23,7 +27,7 @@
 
   var AUTH = "https://login.microsoftonline.com/common/oauth2/v2.0";
   var GRAPH = "https://graph.microsoft.com/v1.0";
-  var SCOPE = "openid profile offline_access Files.ReadWrite";
+  var SCOPE = "openid profile offline_access Files.ReadWrite.All";   // .All: necesario para carpetas compartidas por otras personas
   var TOK_KEY = "bp_od_tok";            // {clientId, access, exp, refresh, account}
   var PEND_KEY = "bp_od_pending";        // inicio de sesión en curso: {state, verifier, clientId, silent}
   var MAX_TREE_MS = 45000;
@@ -32,6 +36,7 @@
   var cfg = { clientId: "", folder: "" };
   var rootCache = null;                  // {key, id, name}
   var refreshing = null;                 // renovación de token en curso (una sola a la vez)
+  var shortcuts = {};                    // id compuesto de una carpeta/archivo compartido -> id del acceso directo en mi OneDrive
 
   /* ---------- utilidades ---------- */
 
@@ -95,6 +100,23 @@
   function redirectUri() {
     // Debe coincidir EXACTAMENTE con la registrada en Azure (barra final incluida).
     return location.origin + location.pathname.replace(/index\.html$/, "");
+  }
+
+  /* ---------- ids de elementos (propios o de otro drive) ---------- */
+
+  // «driveId|itemId» para elementos de otro drive; el id simple para los de mi propio drive.
+  function mkId(drive, item) { return drive ? drive + "|" + item : item; }
+
+  function ref(id) {
+    id = String(id || "");
+    var i = id.indexOf("|");
+    return i < 0 ? { drive: "", item: id } : { drive: id.slice(0, i), item: id.slice(i + 1) };
+  }
+
+  // Ruta de Graph (sin el prefijo GRAPH) de un elemento.
+  function itemPath(id) {
+    var r = ref(id);
+    return (r.drive ? "/drives/" + encodeURIComponent(r.drive) : "/me/drive") + "/items/" + encodeURIComponent(r.item);
   }
 
   /* ---------- almacenamiento de tokens ---------- */
@@ -170,6 +192,7 @@
       access: data.access_token,
       exp: Date.now() + Math.max(60, (data.expires_in || 3600) - 120) * 1000,
       refresh: data.refresh_token || (prev && prev.refresh) || null,
+      scope: SCOPE,
       account: claims.preferred_username || claims.email || (prev && prev.account) || ""
     });
   }
@@ -207,6 +230,9 @@
     if (!t || !t.refresh || (cfg.clientId && t.clientId !== cfg.clientId)) {
       throw err("auth", "Sin sesión de OneDrive. Abre Sync › Abrir carpeta de OneDrive… y pulsa «Conectar y abrir».");
     }
+    if (t.scope !== SCOPE) {          // sesión anterior sin permiso para carpetas compartidas: hay que consentir de nuevo
+      throw err("auth", "BubiPad necesita un permiso nuevo de OneDrive (carpetas compartidas). Abre Sync › Abrir carpeta de OneDrive… y pulsa «Conectar y abrir».");
+    }
     if (!force && t.access && t.exp > Date.now()) return t.access;
     if (!refreshing) {
       refreshing = (async function () {
@@ -217,7 +243,7 @@
           storeTokens(data, t.clientId, t);
           return loadTok().access;
         } catch (e) {
-          if (e.code === "auth") saveTok({ clientId: t.clientId, access: null, exp: 0, refresh: null, account: t.account || "" });
+          if (e.code === "auth") saveTok({ clientId: t.clientId, access: null, exp: 0, refresh: null, scope: SCOPE, account: t.account || "" });
           throw e;
         } finally { refreshing = null; }
       })();
@@ -305,7 +331,7 @@
   }
 
   function meta(id) {
-    return json(GRAPH + "/me/drive/items/" + encodeURIComponent(id) +
+    return json(GRAPH + itemPath(id) +
       "?$select=id,name,eTag,file,folder,size,@microsoft.graph.downloadUrl");
   }
 
@@ -318,14 +344,14 @@
         if (r.ok) return r;
       } catch (e) { /* se prueba /content */ }
     }
-    return raw(GRAPH + "/me/drive/items/" + encodeURIComponent(id) + "/content");
+    return raw(GRAPH + itemPath(id) + "/content");
   }
 
   /* ---------- árbol ---------- */
 
   async function listOne(id) {
     var out = [];
-    var url = GRAPH + "/me/drive/items/" + encodeURIComponent(id) + "/children?$select=" + SELECT + "&$top=999";
+    var url = GRAPH + itemPath(id) + "/children?$select=" + SELECT + "&$top=999";
     while (url) {
       var d = await json(url);
       out = out.concat(d.value || []);
@@ -337,7 +363,7 @@
   // Hasta 20 carpetas en una sola petición. Devuelve [{parent, children}].
   async function listChunk(ids) {
     var reqs = ids.map(function (id, i) {
-      return { id: String(i), method: "GET", url: "/me/drive/items/" + encodeURIComponent(id) + "/children?$select=" + SELECT + "&$top=999" };
+      return { id: String(i), method: "GET", url: itemPath(id) + "/children?$select=" + SELECT + "&$top=999" };
     });
     var data = await json(GRAPH + "/$batch", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requests: reqs })
@@ -370,11 +396,21 @@
         var results = await Promise.all(chunks.slice(g, g + 3).map(listChunk));
         results.forEach(function (lists) {
           lists.forEach(function (res) {
+            var parentDrive = ref(res.parent).drive;       // los hijos de una carpeta ajena viven en su mismo drive
             res.children.forEach(function (it) {
               var n = it.name || "";
-              if (!n || n.charAt(0) === "." || it.package || it.remoteItem) return;     // ocultos, cuadernos OneNote, accesos directos
-              if (it.folder) { items.push({ i: it.id, n: n, p: res.parent, d: 1 }); next.push(it.id); }
-              else if (it.file && utilMime(it.file.mimeType, n)) items.push({ i: it.id, n: n, p: res.parent, m: it.eTag || null });
+              if (!n || n.charAt(0) === "." || it.package) return;                      // ocultos y cuadernos OneNote
+              var rm = it.remoteItem, id = mkId(parentDrive, it.id), isFolder = !!it.folder, isFile = !!it.file, mime = it.file && it.file.mimeType, rev = it.eTag || null;
+              if (rm) {                                                                // acceso directo a algo de otro drive
+                var rd = rm.parentReference && rm.parentReference.driveId;
+                if (!rd || !rm.id || rm.package) return;
+                id = mkId(rd, rm.id);
+                shortcuts[id] = it.id;
+                isFolder = !!rm.folder; isFile = !!rm.file; mime = rm.file && rm.file.mimeType;
+                rev = null;                                                            // el eTag del acceso directo no es el del archivo real
+              }
+              if (isFolder) { items.push({ i: id, n: n, p: res.parent, d: 1 }); next.push(id); }
+              else if (isFile && utilMime(mime, n)) items.push({ i: id, n: n, p: res.parent, m: rev });
             });
           });
         });
@@ -407,7 +443,7 @@
     var headers = { "Content-Type": "text/plain; charset=utf-8" };
     if (rev) headers["If-Match"] = rev;
     try {
-      var res = await raw(GRAPH + "/me/drive/items/" + encodeURIComponent(id) + "/content", { method: "PUT", headers: headers, body: content });
+      var res = await raw(GRAPH + itemPath(id) + "/content", { method: "PUT", headers: headers, body: content });
       var d = await res.json();
       return { rev: d.eTag };
     } catch (e) {
@@ -418,28 +454,32 @@
 
   async function create(parentId, name, content) {
     checkName(name);
-    var res = await raw(GRAPH + "/me/drive/items/" + encodeURIComponent(parentId) + ":/" + encodeURIComponent(name) +
+    var res = await raw(GRAPH + itemPath(parentId) + ":/" + encodeURIComponent(name) +
       ":/content?@microsoft.graph.conflictBehavior=fail", {
       method: "PUT", headers: { "Content-Type": "text/plain; charset=utf-8" }, body: content || ""
     });
     var d = await res.json();
-    return { id: d.id, rev: d.eTag };
+    return { id: mkId(ref(parentId).drive, d.id), rev: d.eTag };
   }
 
   async function mkdir(parentId, name) {
     checkName(name);
-    var d = await json(GRAPH + "/me/drive/items/" + encodeURIComponent(parentId) + "/children", {
+    var d = await json(GRAPH + itemPath(parentId) + "/children", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: name, folder: {}, "@microsoft.graph.conflictBehavior": "fail" })
     });
-    return { id: d.id };
+    return { id: mkId(ref(parentId).drive, d.id) };
   }
 
   // Va a la papelera de OneDrive (recuperable).
   async function trash(id) {
     var r = await root();
     if (id === r.id) throw err("invalid", "No se puede eliminar la carpeta raíz.");
-    await raw(GRAPH + "/me/drive/items/" + encodeURIComponent(id), { method: "DELETE" });
+    // Una carpeta o archivo compartido se «elimina» quitando solo el acceso directo de MI OneDrive,
+    // nunca el original de la otra persona.
+    var target = shortcuts[id] ? "/me/drive/items/" + encodeURIComponent(shortcuts[id]) : itemPath(id);
+    await raw(GRAPH + target, { method: "DELETE" });
+    if (shortcuts[id]) delete shortcuts[id];
     return { ok: true };
   }
 
@@ -475,7 +515,7 @@
     },
     hasSession: function () {
       var t = loadTok();
-      return !!(t && t.refresh && (!cfg.clientId || t.clientId === cfg.clientId));
+      return !!(t && t.refresh && t.scope === SCOPE && (!cfg.clientId || t.clientId === cfg.clientId));
     },
     account: function () { var t = loadTok(); return (t && t.account) || ""; },
     api: api
