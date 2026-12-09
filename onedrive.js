@@ -315,18 +315,37 @@
     }
   }
 
+  // Carpeta raíz de la app. Se resuelve segmento a segmento porque cualquier tramo de la ruta puede
+  // ser un acceso directo a una carpeta compartida (elemento con `remoteItem`, sin faceta `folder`):
+  // a partir de ahí se sigue por /drives/{driveId}/items/{itemId}.
   async function root() {
     var key = cfg.folder || "";
     if (rootCache && rootCache.key === key) return rootCache;
-    var url = GRAPH + (key ? "/me/drive/root:/" + encPath(key) : "/me/drive/root") + "?$select=id,name,folder";
-    var d;
-    try { d = await json(url); }
-    catch (e) {
+    var segs = key.split("/").filter(Boolean);
+    var drive = "", id, name = "OneDrive", base = "/me/drive/root", d;
+    try {
+      if (!segs.length) {
+        d = await json(GRAPH + base + "?$select=id,name,folder");
+        id = d.id;
+      }
+      for (var i = 0; i < segs.length; i++) {
+        d = await json(GRAPH + base + ":/" + encodeURIComponent(segs[i]) + "?$select=id,name,folder,remoteItem");
+        var rm = d.remoteItem, isFolder = !!d.folder;
+        if (rm) {                                              // acceso directo a una carpeta de otro drive
+          var rd = rm.parentReference && rm.parentReference.driveId;
+          if (!rd || !rm.id) throw err("noroot", "No se pudo resolver el acceso directo «" + d.name + "».");
+          drive = rd; id = rm.id; isFolder = !!rm.folder || !rm.file;
+          shortcuts[mkId(drive, id)] = d.id;
+        } else { id = d.id; }
+        if (!isFolder) throw err("noroot", "«" + key + "» no es una carpeta.");
+        name = d.name;
+        base = itemPath(mkId(drive, id));
+      }
+    } catch (e) {
       if (e.code === "notfound") throw err("noroot", "No existe la carpeta «" + key + "» en tu OneDrive. Créala o deja el campo vacío.");
       throw e;
     }
-    if (key && !d.folder) throw err("noroot", "«" + key + "» no es una carpeta.");
-    rootCache = { key: key, id: d.id, name: key ? d.name : "OneDrive" };
+    rootCache = { key: key, id: mkId(drive, id), name: name };
     return rootCache;
   }
 
