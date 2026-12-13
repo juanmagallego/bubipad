@@ -30,6 +30,9 @@
   var SCOPE = "openid profile offline_access Files.ReadWrite.All";   // .All: necesario para carpetas compartidas por otras personas
   var TOK_KEY = "bp_od_tok";            // {clientId, access, exp, refresh, account}
   var PEND_KEY = "bp_od_pending";        // inicio de sesión en curso: {state, verifier, clientId, silent}
+  var SILENT_KEY = "bp_od_silent";       // {t, fail}: último intento de renovación silenciosa (hora y si Microsoft pidió iniciar sesión a mano)
+  var SILENT_GAP_MS = 60 * 1000;         // nunca dos intentos seguidos en menos de 1 min: corta cualquier bucle de redirecciones
+  var SILENT_FAIL_GAP_MS = 10 * 60 * 1000;   // tras un «hay que iniciar sesión a mano» no se insiste hasta pasados 10 min
   var MAX_TREE_MS = 45000;
   var SELECT = "id,name,folder,file,package,remoteItem,eTag";
 
@@ -144,12 +147,30 @@
       response_mode: "query", scope: SCOPE, state: state,
       code_challenge: challenge, code_challenge_method: "S256"
     };
-    if (opts.silent) {                    // renovar sin pantallas: solo funciona si la sesión de Microsoft sigue viva
-      q.prompt = "none";
-      var tk = loadTok();
-      if (tk && tk.account) q.login_hint = tk.account;
-    }
+    var tk = loadTok();
+    if (tk && tk.account && (!tk.clientId || tk.clientId === cfg.clientId)) q.login_hint = tk.account;   // sin selector de cuentas
+    if (opts.silent) q.prompt = "none";   // renovar sin pantallas: solo funciona si la sesión de Microsoft sigue viva
     location.assign(AUTH + "/authorize?" + form(q));
+  }
+
+  function readSilent() {
+    try { var v = JSON.parse(localStorage.getItem(SILENT_KEY) || "null"); return v && typeof v.t === "number" ? v : null; } catch (e) { return null; }
+  }
+  function writeSilent(v) {
+    try { localStorage.setItem(SILENT_KEY, JSON.stringify(v)); } catch (e) {}
+  }
+
+  // Renovación automática: manda a Microsoft con prompt=none y, si su sesión sigue viva, vuelve sola con un código nuevo
+  // (la app lo canjea en `ready` y abre la carpeta). Devuelve true si ha empezado la redirección; false, sin hacer nada,
+  // si no procede: nunca se ha iniciado sesión aquí, o ya se intentó hace poco (así un fallo no puede provocar un bucle).
+  async function silentLogin() {
+    var t = loadTok();
+    if (!cfg.clientId || !t || t.clientId !== cfg.clientId) return false;
+    var s = readSilent(), now = Date.now();
+    if (s && now - s.t >= 0 && now - s.t < (s.fail ? SILENT_FAIL_GAP_MS : SILENT_GAP_MS)) return false;
+    writeSilent({ t: now, fail: false });
+    await login({ silent: true });
+    return true;
   }
 
   function authErrorText(code, desc) {
@@ -208,18 +229,22 @@
     try { localStorage.removeItem(PEND_KEY); } catch (e) {}
     try { history.replaceState(null, "", redirectUri() + location.hash); } catch (e) {}   // sin el código en la barra de direcciones
     if (p.has("error")) {
+      if (pend.silent) writeSilent({ t: Date.now(), fail: true });      // Microsoft quiere que inicies sesión tú: no se reintenta solo enseguida
       return { error: authErrorText(p.get("error"), p.get("error_description")), code: p.get("error"), silent: !!pend.silent };
     }
     try {
+      var prevTok = loadTok();
+      if (prevTok && prevTok.clientId !== pend.clientId) prevTok = null;      // la cuenta guardada solo vale si es de la misma aplicación
       var data = await tokenRequest({
         client_id: pend.clientId, grant_type: "authorization_code", code: p.get("code"),
         redirect_uri: pend.redirectUri, code_verifier: pend.verifier, scope: SCOPE
       });
-      storeTokens(data, pend.clientId, null);
-      try { sessionStorage.removeItem("bp_od_silent"); } catch (e) {}
-      return { ok: true };
+      storeTokens(data, pend.clientId, prevTok);
+      if (pend.silent) writeSilent({ t: Date.now(), fail: false });
+      return { ok: true, silent: !!pend.silent };
     } catch (e) {
-      return { error: e.message, code: e.code };
+      if (pend.silent) writeSilent({ t: Date.now(), fail: true });
+      return { error: e.message, code: e.code, silent: !!pend.silent };
     }
   })();
 
@@ -520,7 +545,7 @@
   /* ---------- API pública ---------- */
 
   window.BPOneDrive = {
-    ready: ready,                                   // null, o {ok} / {error, code, silent} si venimos de Microsoft
+    ready: ready,                                   // null, o {ok, silent} / {error, code, silent} si venimos de Microsoft
     redirectUri: redirectUri,
     configure: function (c) {
       var folder = String((c && c.folder) || "");
@@ -528,8 +553,9 @@
       cfg = { clientId: String((c && c.clientId) || ""), folder: folder };
     },
     login: login,
+    silentLogin: silentLogin,                       // true si se fue a renovar sin pantallas; false si no procede (ver arriba)
     logout: function () {
-      try { localStorage.removeItem(TOK_KEY); localStorage.removeItem(PEND_KEY); } catch (e) {}
+      try { localStorage.removeItem(TOK_KEY); localStorage.removeItem(PEND_KEY); localStorage.removeItem(SILENT_KEY); } catch (e) {}
       rootCache = null;
     },
     hasSession: function () {
