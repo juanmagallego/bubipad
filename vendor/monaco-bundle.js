@@ -4391,6 +4391,30 @@ async function bpExport() {
 // Dibuja la vista previa en un contenedor propio y abre el diálogo de impresión
 // del navegador, donde se elige «Guardar como PDF» (y la carpeta). Así el PDF
 // tiene texto real (seleccionable, buscable), sin librerías externas.
+async function bpExportDocx() {
+  const t = sp();
+  if (!t) { xo("Ningún archivo abierto"); return; }
+  if (lp === "text") bpTextToModel();
+  // Fuera de la pantalla, pero en el documento, para que carguen las imágenes
+  const root = document.createElement("div");
+  root.style.cssText = "position:fixed;left:-10000px;top:0;width:700px";
+  const name = bpSafeFileName(t.title).replace(/\.(md|markdown|txt)$/i, "") + ".docx";
+  document.body.appendChild(root);
+  xo("Preparando el Word…");
+  try {
+    tae(root, t.model.getValue());
+    for (let i = 0; i < 25 && root.querySelector("img[data-internal-image]:not([src])"); i++) await new Promise(r => setTimeout(r, 100));
+    await Promise.race([Promise.all([...root.querySelectorAll("img")].map(im => im.decode().catch(() => {}))), new Promise(r => setTimeout(r, 2500))]);
+    const url = URL.createObjectURL(await window.BPDocx.build(root));
+    const a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    xo("Exportado: " + name);
+  } catch (e) { console.error(e); xo("⚠ " + e.message); }
+  finally { root.remove(); }
+}
+
 async function bpExportPdf() {
   const t = sp();
   if (!t) { xo("Ningún archivo abierto"); return; }
@@ -4749,6 +4773,7 @@ const BP_MENUS = {
     ["Guardar como\u2026", "Ctrl+Shift+S", () => bpSaveAs()],
     ["Exportar copia\u2026", "Ctrl+Intro y", () => bpExport()],
     ["Exportar a PDF\u2026", "Ctrl+Intro 9", () => bpExportPdf()],
+    ["Exportar a Word (.docx)\u2026", "", () => bpExportDocx()],
     "-",
     ["Cerrar pesta\u00F1a", "Ctrl+W", () => bpCloseCurrentTab()],
     ["Cerrar todas las pesta\u00F1as", "", () => bpCloseAllTabs()],
