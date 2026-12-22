@@ -4815,6 +4815,13 @@ const BP_MENUS = {
     ["Editor (M\u00F3naco)", "Ctrl+Intro m", bpSetMode("edit"), { chk: () => !!sp() && lp === "edit" }],
     ["Texto plano", "Ctrl+Intro t", bpSetMode("text"), { chk: () => !!sp() && lp === "text" }],
     "-",
+    ["Columna de lectura", "", () => {
+      // El tamaño de fuente fija el ancho de la columna de Mónaco (también al hacer zoom)
+      const fs = () => document.body.style.setProperty("--bp-fs", Nt.getRawOptions().fontSize + "px");
+      if (!window.bpColumnHook) window.bpColumnHook = Nt.onDidChangeConfiguration(fs);
+      fs();
+      document.body.classList.toggle("bp-column");
+    }, { chk: () => document.body.classList.contains("bp-column") }],
     ["Zoom +", "Alt++", () => bpZoom(1)],
     ["Zoom \u2212", "Alt+\u2212", () => bpZoom(-1)],
     [() => "Cambiar fuente (" + bpFontList[bpFontIdx] + ")", "", () => bpApplyFont(bpFontIdx + 1, true)],

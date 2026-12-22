@@ -1710,3 +1710,8 @@ html[data-theme="light"] {
     height: 20px;
   }
 }
+
+/* Columna de lectura (Ver → Columna de lectura): unos 75 caracteres, centrados */
+body.bp-column #editor { width: 100%; max-width: calc(var(--bp-fs, 16px) * 45 + 70px); margin-inline: auto; }
+body.bp-column #text-view,
+body.bp-column #preview-view { padding-inline: max(16px, calc((100% - 45em) / 2)); }
