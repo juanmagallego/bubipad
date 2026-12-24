@@ -1715,3 +1715,8 @@ html[data-theme="light"] {
 body.bp-column #editor { width: 100%; max-width: calc(var(--bp-fs, 16px) * 45 + 70px); margin-inline: auto; }
 body.bp-column #text-view,
 body.bp-column #preview-view { padding-inline: max(16px, calc((100% - 45em) / 2)); }
+
+/* Tareas en la vista previa */
+#preview-view li.task { list-style: none; }
+#preview-view li.task > input { width: 1em; height: 1em; margin: 0 0.25em 0 -1.4em; vertical-align: -0.1em; cursor: pointer; }
+#text-toggle-btn.active { border-color: var(--accent); }
